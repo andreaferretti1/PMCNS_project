@@ -1,0 +1,64 @@
+from collections import deque
+from states import *
+from generators.rvgs import Exponential
+
+
+
+class Node:
+
+    def __init__(self, service_rate, stream, type):
+        ## service_rate è il tasso di servizio del servente
+        ## stream è il generatore multistream di Lhemer
+        ## type indica il tipo di centro (Edge o Cloud)
+
+        self.queue = deque()
+        self.service_rate = service_rate
+        self.stream = stream
+        self.server_state = ServerState.IDLE
+        self.queue_state = QueueState.EMPTY
+        self.type = type
+
+
+    def append_job(self, job):
+
+        ##TODO(Implementa passaggio job al server nel primo if)
+
+        if self.server_state == ServerState.IDLE and self.queue_state == QueueState.EMPTY:
+            self.server_state = ServerState.BUSY
+        elif self.server_state == ServerState.BUSY and self.queue_state == QueueState.EMPTY:
+            self.queue.append(job)
+            self.queue_state = QueueState.NOT_EMPTY
+        else:
+            self.queue.append(job)
+
+
+    def service(self):
+
+        ##TODO(Implementa come passare i job al servente e distinguere tra classe E e classe C)
+
+
+        ## Se il servente è vuoto ritorna subito
+        if self.server_state == ServerState.IDLE:
+            return None
+
+        ## Esegui servizio
+        service_time = Exponential(self.service_rate)
+
+        ## Controllo stato coda ed effettuo transizione
+        if self.queue_state == QueueState.EMPTY:
+            self.server_state = ServerState.IDLE
+        elif len(self.queue) == 1:
+            self.server_state = ServerState.BUSY
+            self.queue.popleft()
+            self.queue_state = QueueState.EMPTY
+        else:
+            self.queue.popleft()
+
+
+        return service_time
+
+
+
+
+
+
