@@ -1,4 +1,6 @@
 from collections import deque
+
+from generators.rngs import selectStream
 from states import *
 from generators.rvgs import Exponential
 
@@ -6,9 +8,9 @@ from generators.rvgs import Exponential
 
 class Node:
 
-    def __init__(self, service_rate, stream, type):
+    def __init__(self, service_rate, stream, node_type):
         ## service_rate è il tasso di servizio del servente
-        ## stream è il generatore multistream di Lhemer
+        ## stream è l'intero che indica lo stream da utilizzare per campionare il tempo di servizio
         ## type indica il tipo di centro (Edge o Cloud)
 
         self.queue = deque()
@@ -16,7 +18,7 @@ class Node:
         self.stream = stream
         self.server_state = ServerState.IDLE
         self.queue_state = QueueState.EMPTY
-        self.type = type
+        self.node_type = node_type
 
 
     def append_job(self, job):
@@ -42,7 +44,8 @@ class Node:
             return None
 
         ## Esegui servizio
-        service_time = Exponential(self.service_rate)
+        selectStream(self.stream)
+        service_time = Exponential(1.0 / self.service_rate)
 
         ## Controllo stato coda ed effettuo transizione
         if self.queue_state == QueueState.EMPTY:
