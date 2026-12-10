@@ -1,6 +1,8 @@
 from collections import deque
-
+from typing import Deque, Optional
+from generators.Streams import Streams
 from generators.rngs import selectStream
+from nodes.NodeType import NodeType
 from states import *
 from generators.rvgs import Exponential
 
@@ -8,20 +10,20 @@ from generators.rvgs import Exponential
 
 class Node:
 
-    def __init__(self, service_rate, stream, node_type):
+    def __init__(self, service_rate: float, stream: Streams, node_type: NodeType):
         ## service_rate è il tasso di servizio del servente
         ## stream è l'intero che indica lo stream da utilizzare per campionare il tempo di servizio
         ## type indica il tipo di centro (Edge o Cloud)
 
-        self.queue = deque()
-        self.service_rate = service_rate
-        self.stream = stream
-        self.server_state = ServerState.IDLE
-        self.queue_state = QueueState.EMPTY
-        self.node_type = node_type
+        self.queue: Deque[] = deque()
+        self.service_rate: float = service_rate
+        self.stream: Streams = stream
+        self.server_state: ServerState = ServerState.IDLE
+        self.queue_state: QueueState = QueueState.EMPTY
+        self.node_type: NodeType = node_type
 
 
-    def append_job(self, job):
+    def append_job(self, job) -> None:
 
         ##TODO(Implementa passaggio job al server nel primo if)
 
@@ -34,7 +36,7 @@ class Node:
             self.queue.append(job)
 
 
-    def service(self):
+    def service(self) -> Optional[float]:
 
         ##TODO(Implementa come passare i job al servente e distinguere tra classe E e classe C)
 
@@ -59,9 +61,3 @@ class Node:
 
 
         return service_time
-
-
-
-
-
-
