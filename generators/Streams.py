@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import IntEnum
 
 
-class Streams(Enum):
+class Streams(IntEnum):
     ARRIVAL = 0
     CLASS_CHANGE = 1
     EDGE_SERVICE_E = 2

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
-from enum import Enum
+from enum import IntEnum
 
-class JobClass(Enum):
+class JobClass(IntEnum):
     Class_E = 0
     Class_C = 1
 
