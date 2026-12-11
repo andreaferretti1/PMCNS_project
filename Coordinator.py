@@ -62,41 +62,20 @@ class Coordinator:
                 case EventType.EDGE_ENDS:
 
                     ## Termino il servizio
-                    completed_job, next_job_service_time = self.edge_node.end_service()
-
-                    ## Schedulo la terminazione del prossimo job nel nodo Edge
-                    if next_job_service_time is not None:
-                        time_to_schedule = self.clock + next_job_service_time
-                        self.calendar.schedule_event(time_to_schedule, EventType.EDGE_ENDS)
+                    completed_job = self.end_edge_node_service()
 
                     match completed_job.job_class:
-
                         case JobClass.E:
 
-                            selectStream(Streams.CLASS_CHANGE)
-                            change_class = Bernoulli(self.pc) == 1
-                            if change_class:
-                                job_to_append: Job = Job(JobClass.C)
-                                service_time = self.cloud_node.append_job(job_to_append)
-
-                                if service_time is not None:
-                                    self.calendar.schedule_event(service_time, EventType.CLOUD_ENDS)
-
+                            self.sample_class_change()
 
                         case JobClass.C:
                             continue
 
-
-
                 case EventType.CLOUD_ENDS:
 
                     ## Termino il servizio
-                    completed_job, next_job_service_time = self.cloud_node.end_service()
-
-                    ## Schedulo terminazione servizio del prossimo job sul nodo Edge
-                    if next_job_service_time is not None:
-                        time_to_schedule = self.clock + next_job_service_time
-                        self.calendar.schedule_event(time_to_schedule, EventType.CLOUD_ENDS)
+                    completed_job = self.end_cloud_node_service()
 
                     ## Implemento feedback nel nodo Edge
                     self.add_job_to_edge_queue(completed_job)
@@ -113,8 +92,37 @@ class Coordinator:
     def add_job_to_edge_queue(self, job: Job) -> None:
 
         service_time = self.edge_node.append_job(job)
-
         self.schedule_event(service_time, EventType.EDGE_ENDS)
+
+
+    def end_edge_node_service(self) -> Job:
+
+        completed_job, next_job_service_time = self.edge_node.end_service()
+        self.schedule_event(next_job_service_time, EventType.EDGE_ENDS)
+        return completed_job
+
+    def sample_class_change(self) -> None:
+
+        selectStream(Streams.CLASS_CHANGE)
+        change_class = Bernoulli(self.pc) == 1
+
+        if change_class:
+            self.add_job_to_cloud_queue()
+
+
+    def add_job_to_cloud_queue(self) -> None:
+
+        job_to_append: Job = Job(JobClass.C)
+        service_time = self.cloud_node.append_job(job_to_append)
+        self.schedule_event(service_time, EventType.CLOUD_ENDS)
+
+
+    def end_cloud_node_service(self) -> Job:
+
+        completed_job, next_job_service_time = self.cloud_node.end_service()
+        self.schedule_event(next_job_service_time, EventType.CLOUD_ENDS)
+        return completed_job
+
 
 
     def schedule_event(self, interval_time: Optional[float], event_type: EventType) -> None:
