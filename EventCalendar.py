@@ -31,7 +31,7 @@ class EventCalendar:
                        payload: Any = None) -> None:
 
 
-        event = Event(time=time, seq=seq, event_type=event_type, payload=payload)
+        event = Event(time = time, seq = self.seq, event_type = event_type, payload = payload)
         self.seq += 1
 
         heapq.heappush(self.events, event)

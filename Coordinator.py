@@ -1,4 +1,6 @@
-from EventCalendar import EventCalendar, EventType
+from unittest import case
+
+from EventCalendar import EventCalendar, EventType, Event
 from generators.Streams import Streams
 from generators.rngs import plantSeeds, selectStream
 from generators.rvgs import Exponential
@@ -21,12 +23,20 @@ class Coordinator:
 
     def start_simulation(self) -> None:
 
+        ## Campiono il primo arrivo
         selectStream(Streams.ARRIVAL)
         time_of_arrival: float = Exponential(1.0 / ARRIVAL_RATE)
 
         self.calendar.schedule_event(time_of_arrival, EventType.ARRIVAL)
 
+        ## Eseguo il loop della simulazione
         while not self.calendar.is_empty():
+
+            event_to_process: Event = self.calendar.get_next_event()
+
+
+
+
 
 
 

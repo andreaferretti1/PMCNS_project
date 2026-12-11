@@ -27,16 +27,20 @@ class Node:
 
         ##TODO(Implementa passaggio job al server nel primo if)
 
-        if self.server_state == ServerState.IDLE and self.queue_state == QueueState.EMPTY:
-            self.server_state = ServerState.BUSY
-        elif self.server_state == ServerState.BUSY and self.queue_state == QueueState.EMPTY:
-            self.queue.append(job)
-            self.queue_state = QueueState.NOT_EMPTY
-        else:
-            self.queue.append(job)
+        match (self.server_state, self.queue_state):
+            case (ServerState.IDLE, QueueState.EMPTY):
+                self.server_state = ServerState.BUSY
+            case (ServerState.BUSY, QueueState.EMPTY):
+                self.queue.append(job)
+                self.queue_state = QueueState.NOT_EMPTY
+            case (ServerState.BUSY, QueueState.NOT_EMPTY):
+                self.queue.append(job)
+            case _:
+                raise ValueError(f"Stato nodo non valido: {(self.server_state, self.queue_state)}")
 
 
-    def service(self) -> Optional[float]:
+
+    def service(self) -> Tuple(Optional[float], ):
 
         ##TODO(Implementa come passare i job al servente e distinguere tra classe E e classe C)
 
@@ -50,14 +54,16 @@ class Node:
         service_time = Exponential(1.0 / self.service_rate)
 
         ## Controllo stato coda ed effettuo transizione
-        if self.queue_state == QueueState.EMPTY:
-            self.server_state = ServerState.IDLE
-        elif len(self.queue) == 1:
-            self.server_state = ServerState.BUSY
-            self.queue.popleft()
-            self.queue_state = QueueState.EMPTY
-        else:
-            self.queue.popleft()
-
-
-        return service_time
+        match (self.queue_state, len(self.queue)):
+            case (QueueState.EMPTY, 0):
+                self.server_state = ServerState.IDLE
+                return service_time, None
+            case (QueueState.NOT_EMPTY, 1):
+                next_job = self.queue.popleft()
+                self.queue_state = QueueState.EMPTY
+                return service_time, next_job
+            case (QueueState.NOT_EMPTY, n) if n > 1:
+                next_job = self.queue.popleft()
+                return service_time, next_job
+            case _:
+                raise ValueError(f"Stato non valido al completamento del job: {(self.queue_state, len(self.queue))}")
