@@ -4,10 +4,10 @@ from typing import Any, List
 import heapq
 
 class EventType(Enum):
-    ARRIVAL = 0
-
-    ## TODO(definisci gli eventi)
-
+    EDGE_ARRIVAL = 0
+    EDGE_ENDS = 1
+    CLOUD_ARRIVAL = 2
+    CLOUD_ENDS = 3
 
 
 @dataclass(order=True)

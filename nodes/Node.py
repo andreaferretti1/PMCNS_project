@@ -10,7 +10,7 @@ from generators.rvgs import Exponential
 
 class Node:
 
-    def __init__(self, service_rate: float, stream: Streams, node_type: NodeType):
+    def __init__(self, service_rate: tuple[float, float] | float, stream: Streams, node_type: NodeType):
         ## service_rate è il tasso di servizio del servente
         ## stream è l'intero che indica lo stream da utilizzare per campionare il tempo di servizio
         ## type indica il tipo di centro (Edge o Cloud)
@@ -40,7 +40,7 @@ class Node:
 
 
 
-    def service(self) -> Tuple(Optional[float], ):
+    def service(self) -> Optional[tuple[float, Optional[]]]:
 
         ##TODO(Implementa come passare i job al servente e distinguere tra classe E e classe C)
 
