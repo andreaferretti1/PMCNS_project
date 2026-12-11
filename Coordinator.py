@@ -2,8 +2,8 @@ from EventCalendar import EventCalendar, EventType, Event
 from generators.Streams import Streams
 from generators.rngs import plantSeeds, selectStream
 from generators.rvgs import Exponential
-from nodes.Node import Node
-from nodes.NodeType import NodeType
+from nodes.CloudNode import CloudNode
+from nodes.EdgeNode import EdgeNode
 
 
 
@@ -11,19 +11,22 @@ class Coordinator:
 
     def __init__(self, max_clock: float,
                  arrival_rate: float,
-                 edge_service_rate: tuple[float, float],
+                 edge_service_rates: tuple[float, float],
                  cloud_service_rate: float,
                  pc: float):
 
         self.clock: float= 0.0
-        self.calendar: EventCalendar = EventCalendar()
         self.max_clock: float = max_clock
+
+        self.calendar: EventCalendar = EventCalendar()
+
         self.arrival_rate: float = arrival_rate
-        self.edge_service_rate: tuple[float, float]= edge_service_rate
+        self.edge_service_rates: tuple[float, float]= edge_service_rates
         self.cloud_service_rate: float = cloud_service_rate
         self.pc: float = pc
-        self.edge_node: Node = Node(edge_service_rate, Streams.EDGE_SERVICE, NodeType.EDGE)
-        self.cloud_node: Node = Node(cloud_service_rate, Streams.CLOUD_SERVICE, NodeType.CLOUD)
+
+        self.edge_node: EdgeNode = EdgeNode((Streams.EDGE_SERVICE_E, Streams.EDGE_SERVICE_C), edge_service_rates)
+        self.cloud_node: CloudNode = CloudNode(Streams.CLOUD_SERVICE, cloud_service_rate)
         plantSeeds(123456789)
 
 

@@ -8,5 +8,4 @@ class JobClass(Enum):
 
 @dataclass
 class Job:
-
     job_class : JobClass
