@@ -17,4 +17,5 @@ for arrival_rate in config.ARRIVAL_RATES:
 
 
         results[(arrival_rate, pc)] = metrics_coordinator
-        
+
+MetricsCoordinator.save_to_csv(results)

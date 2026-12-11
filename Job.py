@@ -9,3 +9,6 @@ class JobClass(IntEnum):
 @dataclass
 class Job:
     job_class : JobClass
+
+    # arrival_time serve a calcolare il tempo di risposta di un job
+    arrival_time : float = 0.0
