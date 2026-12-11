@@ -1,5 +1,8 @@
+from abc import ABC, abstractmethod
 from collections import deque
 from typing import Deque, Optional
+
+from Job import Job
 from generators.Streams import Streams
 from generators.rngs import selectStream
 from nodes.NodeType import NodeType
@@ -7,10 +10,52 @@ from states import *
 from generators.rvgs import Exponential
 
 
+class Node(ABC):
 
-class Node:
+    def __init__(self):
+        self.queue: Deque[Job] = deque()
+        self.server_state: ServerState = ServerState.IDLE
+        self.queue_state: QueueState = QueueState.EMPTY
+        self.job_to_serve: Optional[Job] = None
 
-    def __init__(self, service_rate: tuple[float, float] | float, stream: Streams, node_type: NodeType):
+
+    def append_job(self, job: Job) -> None:
+
+        match (self.server_state, self.queue_state):
+            case (ServerState.IDLE, QueueState.EMPTY):
+                self.job_to_serve = job
+                self.server_state = ServerState.BUSY
+            case (ServerState.BUSY, QueueState.EMPTY):
+                self.queue.append(job)
+                self.queue_state = QueueState.NOT_EMPTY
+            case (ServerState.BUSY, QueueState.NOT_EMPTY):
+                self.queue.append(job)
+            case _:
+                raise ValueError(f"Stato nodo non valido: {(self.server_state, self.queue_state)}")
+
+
+
+
+
+
+    @abstractmethod
+    def sample_service_time(self) -> Optional[tuple[float, Optional[Job]]]:
+        pass
+
+
+
+
+
+
+
+
+
+
+
+
+#class Node:
+
+    #def __init__(self, service_rate: tuple[float, float] | float, stream: Streams, node_type: NodeType):
         ## service_rate è il tasso di servizio del servente
         ## stream è l'intero che indica lo stream da utilizzare per campionare il tempo di servizio
         ## type indica il tipo di centro (Edge o Cloud)

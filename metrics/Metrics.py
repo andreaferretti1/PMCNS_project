@@ -1,4 +1,4 @@
-from datasketches import kll_floats_sketch
+from fastdigest import TDigest
 
 class Metrics:
 
@@ -25,7 +25,7 @@ class Metrics:
 
         # rt_edge_sketch è uno sketch KLL per stimare il 90° percentile del tempo di risposta sul nodo Edge per le richieste di classe E
 
-        self.rt_edge_sketch = kll_floats_sketch(k=512)
+        self.rt_edge_sketch = TDigest()
 
 
 
@@ -74,4 +74,4 @@ class Metrics:
         if self.counter_class_e == 0:
             return 0.0
         
-        return float(self.rt_edge_sketch.get_quantile(0.90))
+        return float(self.rt_edge_sketch.quantile(0.90))
