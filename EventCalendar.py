@@ -3,11 +3,11 @@ from enum import Enum
 from typing import Any, List
 import heapq
 
+
 class EventType(Enum):
     EDGE_ARRIVAL = 0
     EDGE_ENDS = 1
-    CLOUD_ARRIVAL = 2
-    CLOUD_ENDS = 3
+    CLOUD_ENDS = 2
 
 
 @dataclass(order=True)
@@ -30,6 +30,8 @@ class EventCalendar:
                        event_type: EventType,
                        payload: Any = None) -> None:
 
+        if time is None:
+            return
 
         event = Event(time = time, seq = self.seq, event_type = event_type, payload = payload)
         self.seq += 1
