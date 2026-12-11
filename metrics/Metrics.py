@@ -1,4 +1,3 @@
-import math
 from datasketches import kll_floats_sketch
 
 class Metrics:
