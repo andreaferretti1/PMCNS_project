@@ -1,16 +1,17 @@
-# This is a sample Python script.
-
-# Press Maiusc+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
-
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+import config
+from Coordinator import Coordinator
+from metrics.MetricsCoordinator import MetricsCoordinator
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+metrics_coordinator = MetricsCoordinator()
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+for i in range(config.NUM_RUNS):
+    coordinator: Coordinator = Coordinator(max_clock=config.MAX_CLOCK,
+                                           arrival_rate=config.ARRIVAL_RATE,
+                                           edge_service_rates=config.EDGE_SERVICE_RATES,
+                                           cloud_service_rate=config.CLOUD_SERVICE_RATE,
+                                           pc=config.PC)
+
+    run = coordinator.start_simulation()
+    metrics_coordinator.save_run(run)
+
