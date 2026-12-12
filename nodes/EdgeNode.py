@@ -3,7 +3,6 @@ from nodes.Node import Node
 from generators.Streams import Streams
 from generators.rngs import selectStream
 from generators.rvgs import Exponential
-from Node import Node
 
 class EdgeNode(Node):
 
