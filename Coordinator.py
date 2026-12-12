@@ -8,7 +8,6 @@ from generators.rvgs import Exponential, Bernoulli
 from nodes.CloudNode import CloudNode
 from nodes.EdgeNode import EdgeNode
 from metrics.Metrics import Metrics
-from nodes.states import ServerState
 
 
 
@@ -48,10 +47,6 @@ class Coordinator:
             ## Seleziono l'evento da simulare
             event_to_process: Event = self.calendar.get_next_event()
 
-            # Aggiunto per cacolare l'utilizzazione dei nodi Edge e Cloud
-            delta_t = event_to_process.time - self.clock
-            self.metrics.add_busy_time(delta_t, self.edge_node.server_state == ServerState.BUSY, self.cloud_node.server_state == ServerState.BUSY)
-
             ## Aggiorno il clock
             self.clock = event_to_process.time
 
@@ -63,8 +58,9 @@ class Coordinator:
                     self.schedule_scanner_arrival()
 
                     ## Aggiungo job in coda al nodo Edge
-                    new_job: Job = Job(JobClass.E, arrival_time = self.clock)
+                    new_job: Job = Job(JobClass.E)
                     self.add_job_to_edge_queue(new_job)
+                    self.metrics.event(EventType.EDGE_ARRIVAL, self.clock, new_job)
 
 
                 case EventType.EDGE_ENDS:
@@ -75,15 +71,19 @@ class Coordinator:
                     match completed_job.job_class:
                         case JobClass.E:
 
-                            self.sample_class_change(completed_job)
+                            change_class = self.sample_class_change()
+                            self.metrics.event(EventType.EDGE_ENDS, self.clock, completed_job, change_class)
+
 
                         case JobClass.C:
-                            continue
+
+                            self.metrics.event(EventType.EDGE_ENDS, self.clock, completed_job)
 
                 case EventType.CLOUD_ENDS:
 
                     ## Termino il servizio
                     completed_job = self.end_cloud_node_service()
+                    self.metrics.event(EventType.CLOUD_ENDS, self.clock, completed_job)
 
                     ## Implemento feedback nel nodo Edge
                     self.add_job_to_edge_queue(completed_job)
@@ -115,16 +115,15 @@ class Coordinator:
         self.schedule_event(next_job_service_time, EventType.EDGE_ENDS)
         return completed_job
 
-    def sample_class_change(self, completed_job: Job) -> None:
+    def sample_class_change(self) -> bool:
 
         selectStream(Streams.CLASS_CHANGE)
         change_class = Bernoulli(self.pc) == 1
 
         if change_class:
             self.add_job_to_cloud_queue()
-        else:
-            # Aggiunto per calcolare il tempo di risposta del job di classe E e registrarlo per le metriche
-            self.metrics.add_response_time_edge(self.clock - completed_job.arrival_time)
+
+        return change_class
 
 
     def add_job_to_cloud_queue(self) -> None:

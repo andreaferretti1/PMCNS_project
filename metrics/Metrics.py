@@ -1,4 +1,7 @@
 from fastdigest import TDigest
+from EventCalendar import EventType
+from Job import Job, JobClass
+
 
 class Metrics:
 
@@ -10,10 +13,10 @@ class Metrics:
 
     def __init__(self):
         # counter_class_e conta il numero di richieste di classe E
-        # sum_class_e_rt manitene la somma dei tempi di risposta
+        # sum_class_e_rt mantiene la somma dei tempi di risposta
 
         self.counter_class_e : int = 0
-        self.sum_class_e_rt : int = 0
+        self.sum_class_e_rt : float = 0.0
 
         # total_time tiene traccia di tutto il tempo totale
         # busy_time_edge tiene traccia del tempo in cui il nodo Edge è occupato
@@ -23,9 +26,51 @@ class Metrics:
         self.busy_time_edge : float = 0.0
         self.busy_time_cloud : float = 0.0
 
-        # rt_edge_sketch è uno sketch KLL per stimare il 90° percentile del tempo di risposta sul nodo Edge per le richieste di classe E
+        # rt_edge_sketch è uno sketch TDigest per stimare il 90° percentile del tempo di risposta sul nodo Edge per le richieste di classe E
 
         self.rt_edge_sketch = TDigest()
+
+        # arrival_time è un dizionario che tiene traccia del tempo di arrivo di ogni job di classe E, utilizzando l'id del job come chiave
+        # job_in_edge e job_in_cloud tengono traccia del numero di job attualmente in servizio nei nodi Edge e Cloud
+        
+        self.arrival_time : dict[int, float] = {}
+        self.job_in_edge : int = 0
+        self.job_in_cloud : int = 0
+
+
+    def event(self, event_type : EventType, clock : float, job : Job, change_class : bool = False) -> None:
+
+        delta_t = clock - self.total_time
+        self.add_busy_time(delta_t, self.job_in_edge > 0, self.job_in_cloud > 0)
+
+        match event_type:
+            case EventType.EDGE_ARRIVAL:
+                self.edge_arrival(clock, job)
+
+            case EventType.EDGE_ENDS:
+                self.edge_ends(clock, job, change_class)
+
+            case EventType.CLOUD_ENDS:
+                self.job_in_cloud -= 1
+                self.job_in_edge += 1
+
+    def edge_arrival(self, clock : float, job : Job) -> None:
+
+        self.job_in_edge += 1
+        if job.job_class == JobClass.E:
+            self.arrival_time[id(job)] = clock
+
+    def edge_ends(self, clock : float, job : Job, change_class : bool) -> None:
+
+        self.job_in_edge -= 1
+        if job.job_class == JobClass.E:
+            arrival_time = self.arrival_time.pop(id(job))
+            if change_class:
+                self.job_in_cloud += 1
+            else:
+                self.add_response_time_edge(clock - arrival_time)
+
+
 
 
 
