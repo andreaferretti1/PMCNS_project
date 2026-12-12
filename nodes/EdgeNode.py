@@ -1,6 +1,5 @@
 from typing import Optional
-from Job import Job
-from Node import Node
+from nodes.Node import Node
 from generators.Streams import Streams
 from generators.rngs import selectStream
 from generators.rvgs import Exponential

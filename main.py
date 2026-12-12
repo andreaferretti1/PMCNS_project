@@ -1,5 +1,6 @@
 import config
 from Coordinator import Coordinator
+from generators.rngs import plantSeeds
 from metrics.MetricsCoordinator import MetricsCoordinator
 
 
@@ -7,6 +8,7 @@ results: dict[tuple[float, float], MetricsCoordinator] = {}
 
 for arrival_rate in config.ARRIVAL_RATES:
     for pc in config.PC:
+        plantSeeds(123456789)
         metrics_coordinator = MetricsCoordinator()
 
         for i in range(config.NUM_RUNS):

@@ -1,5 +1,5 @@
 from generators.Streams import Streams
-from Node import Node
+from nodes.Node import Node
 from generators.rngs import selectStream
 from generators.rvgs import Exponential
 

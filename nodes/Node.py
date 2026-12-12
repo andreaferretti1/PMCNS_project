@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from collections import deque
 from typing import Deque, Optional
 from Job import Job
-from states import *
+from nodes.states import ServerState, QueueState
 
 
 class Node(ABC):

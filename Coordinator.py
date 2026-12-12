@@ -32,8 +32,6 @@ class Coordinator:
 
         self.metrics: Metrics = Metrics()
 
-        plantSeeds(123456789)
-
 
 
     def start_simulation(self) -> Metrics:
