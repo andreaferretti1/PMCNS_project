@@ -1,7 +1,7 @@
 from typing import Optional
 
-from EventCalendar import EventCalendar, EventType, Event
-from Job import Job, JobClass
+from simulator.EventCalendar import EventCalendar, EventType, Event
+from simulator.Job import Job, JobClass
 from generators.Streams import Streams
 from generators.rngs import plantSeeds, selectStream
 from generators.rvgs import Exponential, Bernoulli

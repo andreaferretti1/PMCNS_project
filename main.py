@@ -1,5 +1,5 @@
 import config
-from Coordinator import Coordinator
+from simulator.Coordinator import Coordinator
 from generators.rngs import plantSeeds
 from metrics.MetricsCoordinator import MetricsCoordinator
 

@@ -1,6 +1,6 @@
 from fastdigest import TDigest
-from EventCalendar import EventType
-from Job import Job, JobClass
+from simulator.EventCalendar import EventType
+from simulator.Job import Job, JobClass
 
 
 class Metrics:

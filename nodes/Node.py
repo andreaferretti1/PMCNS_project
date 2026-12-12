@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from collections import deque
 from typing import Deque, Optional
-from Job import Job
+from simulator.Job import Job
 from nodes.states import ServerState, QueueState
 
 
