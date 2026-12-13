@@ -3,7 +3,7 @@ from typing import Optional
 from simulator.EventCalendar import EventCalendar, EventType, Event
 from simulator.Job import Job, JobClass
 from generators.Streams import Streams
-from generators.rngs import plantSeeds, selectStream
+from generators.rngs import selectStream
 from generators.rvgs import Exponential, Bernoulli
 from nodes.CloudNode import CloudNode
 from nodes.EdgeNode import EdgeNode
@@ -67,6 +67,7 @@ class Coordinator:
                     completed_job = self.end_edge_node_service()
 
                     match completed_job.job_class:
+
                         case JobClass.E:
 
                             change_class = self.sample_class_change()
@@ -80,7 +81,9 @@ class Coordinator:
                 case EventType.CLOUD_ENDS:
 
                     ## Termino il servizio
-                    completed_job = self.end_cloud_node_service()
+                    self.end_cloud_node_service()
+
+                    completed_job = Job(JobClass.C)
                     self.metrics.event(EventType.CLOUD_ENDS, self.clock, completed_job)
 
                     ## Implemento feedback nel nodo Edge
@@ -119,23 +122,21 @@ class Coordinator:
         change_class = Bernoulli(self.pc) == 1
 
         if change_class:
-            self.add_job_to_cloud_queue()
+            self.add_job_to_cloud()
 
         return change_class
 
 
-    def add_job_to_cloud_queue(self) -> None:
+    def add_job_to_cloud(self) -> None:
 
-        job_to_append: Job = Job(JobClass.C)
-        service_time = self.cloud_node.append_job(job_to_append)
+        service_time = self.cloud_node.append_job()
         self.schedule_event(service_time, EventType.CLOUD_ENDS)
 
 
-    def end_cloud_node_service(self) -> Job:
+    def end_cloud_node_service(self) -> None:
 
-        completed_job, next_job_service_time = self.cloud_node.end_service()
+        next_job_service_time = self.cloud_node.end_service()
         self.schedule_event(next_job_service_time, EventType.CLOUD_ENDS)
-        return completed_job
 
 
 
