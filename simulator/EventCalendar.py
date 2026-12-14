@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, List
+from typing import List
 import heapq
 
 
@@ -15,7 +15,6 @@ class Event:
     time: float
     seq: int
     event_type: EventType = field(compare = False)
-    payload: Any = field(default = None, compare = False)
 
 
 class EventCalendar:
@@ -27,13 +26,9 @@ class EventCalendar:
 
     def schedule_event(self,
                        time: float,
-                       event_type: EventType,
-                       payload: Any = None) -> None:
+                       event_type: EventType) -> None:
 
-        if time is None:
-            return
-
-        event = Event(time = time, seq = self.seq, event_type = event_type, payload = payload)
+        event = Event(time = time, seq = self.seq, event_type = event_type)
         self.seq += 1
 
         heapq.heappush(self.events, event)
@@ -44,4 +39,3 @@ class EventCalendar:
 
     def is_empty(self) -> bool:
         return len(self.events) == 0
-
