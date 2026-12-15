@@ -28,6 +28,8 @@ class EventCalendar:
                        time: float,
                        event_type: EventType) -> None:
 
+        assert time >= 0
+
         event = Event(time = time, seq = self.seq, event_type = event_type)
         self.seq += 1
 
