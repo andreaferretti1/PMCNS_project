@@ -26,7 +26,13 @@ class MetricsCoordinator:
 
         with open(filename, mode='w', newline='') as file:
             writer = csv.writer(file)
-            writer.writerow(["arrival_rate", "pc", "run", "mean_response_time_edge", "utilization_edge", "utilization_cloud", "percentile_90_response_time_edge"])
+            writer.writerow(["arrival_rate", 
+                             "pc", 
+                             "run", 
+                             "mean_response_time_edge", 
+                             "utilization_edge", 
+                             "utilization_cloud", 
+                             "percentile_90_response_time_edge"])
 
             for (arrival_rate, pc), metrics_coordinator in results.items():
                 for i in range(len(metrics_coordinator.mean_response_time_edge)):

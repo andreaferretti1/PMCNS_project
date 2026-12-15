@@ -26,12 +26,16 @@ class Metrics:
         self.busy_time_edge : float = 0.0
         self.busy_time_cloud : float = 0.0
 
-        # rt_edge_sketch è uno sketch TDigest per stimare il 90° percentile del tempo di risposta sul nodo Edge per le richieste di classe E
+        # rt_edge_sketch è uno sketch TDigest per stimare il 90°
+        #  percentile del tempo di risposta sul nodo Edge per le richieste di classe E
 
         self.rt_edge_sketch = TDigest()
 
-        # arrival_time è un dizionario che tiene traccia del tempo di arrivo di ogni job di classe E, utilizzando l'id del job come chiave
-        # job_in_edge e job_in_cloud tengono traccia del numero di job attualmente in servizio nei nodi Edge e Cloud
+        # arrival_time è un dizionario che tiene traccia
+        #  del tempo di arrivo di ogni job di classe E, 
+        # utilizzando l'id del job come chiave
+        # job_in_edge e job_in_cloud tengono traccia del 
+        # numero di job attualmente in servizio nei nodi Edge e Cloud
         
         self.arrival_time : dict[int, float] = {}
         self.job_in_edge : int = 0
