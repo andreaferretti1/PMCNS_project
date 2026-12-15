@@ -45,6 +45,9 @@ class Coordinator:
             ## Seleziono l'evento da simulare
             event_to_process: Event = self.calendar.get_next_event()
 
+            assert event_to_process.time >= self.clock, (f"Clock decrescente")
+
+
             ## Aggiorno il clock
             self.clock = event_to_process.time
 
