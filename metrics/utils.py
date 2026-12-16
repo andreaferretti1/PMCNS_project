@@ -14,7 +14,7 @@ def compute_confidence_interval(data: list[float], confidence_level = 0.95) -> t
     std_dev = np.std(data)
 
     # Calcolo valore critico della t_student
-    critical_value = stats.t.ppf((1 - alpha) / 2, df = n-1)
+    critical_value = stats.t.ppf(1 - alpha / 2, df = n-1)
 
     # Calcolo metà ampiezza dell'intervallo, lower bound e upper bound dell'intervallo
     half_width = critical_value * (std_dev / np.sqrt(n))

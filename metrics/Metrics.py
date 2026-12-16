@@ -41,10 +41,25 @@ class Metrics:
         self.job_in_edge : int = 0
         self.job_in_cloud : int = 0
 
+        self.pop_edge : float = 0.0
+        self.pop_cloud : float = 0.0
+
+        self.edge_tot_compl : int = 0
+        self.cloud_tot_compl : int = 0
+
+        self.sum_e_arrival_time : float = 0.0
+        self.sum_e_finish_time : float = 0.0
+
+        self.sum_c_arrival_time : float = 0.0
+        self.sum_c_finish_time : float = 0.0
+
+
 
     def event(self, event_type : EventType, clock : float, job : Job, change_class : bool = False) -> None:
 
         delta_t = clock - self.total_time
+        self.pop_edge += self.job_in_edge * delta_t
+        self.pop_cloud += self.job_in_cloud * delta_t
         self.add_busy_time(delta_t, self.job_in_edge > 0, self.job_in_cloud > 0)
 
         match event_type:
@@ -55,26 +70,35 @@ class Metrics:
                 self.edge_ends(clock, job, change_class)
 
             case EventType.CLOUD_ENDS:
-                self.job_in_cloud -= 1
-                self.job_in_edge += 1
+                self.cloud_ends(clock)
 
     def edge_arrival(self, clock : float, job : Job) -> None:
 
         self.job_in_edge += 1
+        self.sum_e_arrival_time += clock
         if job.job_class == JobClass.E:
             self.arrival_time[id(job)] = clock
 
     def edge_ends(self, clock : float, job : Job, change_class : bool) -> None:
 
         self.job_in_edge -= 1
+        self.sum_e_finish_time += clock
+        self.edge_tot_compl += 1
         if job.job_class == JobClass.E:
             arrival_time = self.arrival_time.pop(id(job))
             if change_class:
                 self.job_in_cloud += 1
+                self.sum_c_arrival_time += clock
             else:
                 self.add_response_time_edge(clock - arrival_time)
 
-
+    def cloud_ends(self, clock : float) -> None:
+        self.job_in_cloud -= 1
+        self.job_in_edge += 1
+        self.sum_c_finish_time += clock
+        self.cloud_tot_compl += 1
+        self.sum_e_arrival_time += clock
+       
 
 
 
@@ -91,7 +115,7 @@ class Metrics:
         
         return self.sum_class_e_rt / self.counter_class_e
 
-    
+
 
     def add_busy_time(self, delta_t : float, busy_edge : bool, busy_cloud : bool):
         
@@ -124,3 +148,69 @@ class Metrics:
             return 0.0
         
         return float(self.rt_edge_sketch.quantile(0.90))
+
+
+    def population_edge(self) -> float:
+       
+        if self.total_time == 0.0:
+            return 0.0
+       
+        return self.pop_edge / self.total_time
+
+    def population_cloud(self) -> float:
+       
+        if self.total_time == 0.0:
+            return 0.0
+       
+        return self.pop_cloud / self.total_time
+
+    def population_queue_edge(self) -> float:
+       
+        if self.total_time == 0.0:
+            return 0.0
+       
+        return (self.pop_edge - self.busy_time_edge) / self.total_time
+
+    def population_queue_cloud(self) -> float:
+           
+        if self.total_time == 0.0:
+            return 0.0
+           
+        return (self.pop_cloud - self.busy_time_cloud) / self.total_time
+
+    def service_time_edge(self) -> float:
+
+        if self.edge_tot_compl == 0:
+            return 0.0
+
+        return self.busy_time_edge / self.edge_tot_compl
+
+    def service_time_cloud(self) -> float:
+    
+        if self.cloud_tot_compl == 0:
+            return 0.0
+    
+        return self.busy_time_cloud / self.cloud_tot_compl
+
+
+    def response_time_edge(self) -> float:
+
+        if self.edge_tot_compl == 0:
+            return 0.0
+
+        return (self.sum_e_finish_time - self.sum_e_arrival_time) / self.edge_tot_compl
+
+    def response_time_cloud(self) -> float:
+
+        if self.cloud_tot_compl == 0:
+            return 0.0
+
+        return (self.sum_c_finish_time - self.sum_c_arrival_time) / self.cloud_tot_compl
+
+    def wait_time_edge(self) -> float:
+
+        return self.response_time_edge() - self.service_time_edge()
+
+    def waiting_time_cloud(self) -> float:  
+        
+        return self.response_time_cloud() - self.service_time_cloud()
