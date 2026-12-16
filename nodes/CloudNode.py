@@ -37,7 +37,6 @@ class CloudNode:
         return next_job_service_time
 
 
-
     def sample_service_time(self) -> float:
 
         assert self.jobs_to_serve > 0
