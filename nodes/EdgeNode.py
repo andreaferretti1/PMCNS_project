@@ -42,8 +42,6 @@ class EdgeNode:
         return None
 
 
-
-
     def sample_service_time(self) -> float:
 
         assert len(self.queue) > 0
