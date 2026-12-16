@@ -13,16 +13,16 @@ from simulator.Job import Job, JobClass
 
 @pytest.fixture
 def coordinator():
-    coord = Coordinator(max_clock=100.0, arrival_rate=4.0,
-                        edge_service_rates=(2.0, 10.0), cloud_service_rate=1.25, pc=0.5)
-    coord.calendar   = create_autospec(EventCalendar, instance=True)
-    coord.edge_node  = create_autospec(EdgeNode, instance=True)
-    coord.cloud_node = create_autospec(CloudNode, instance=True)
-    coord.metrics    = create_autospec(Metrics, instance=True)
+    coord = Coordinator(max_clock = 100.0, arrival_rate = 4.0,
+                        edge_service_rates = (2.0, 10.0), cloud_service_rate = 1.25, pc = 0.5)
+    coord.calendar   = create_autospec(EventCalendar, instance = True)
+    coord.edge_node  = create_autospec(EdgeNode, instance = True)
+    coord.cloud_node = create_autospec(CloudNode, instance = True)
+    coord.metrics    = create_autospec(Metrics, instance = True)
     return coord
 
 
-@patch("simulator.Coordinator.Bernoulli", return_value=1)
+@patch("simulator.Coordinator.Bernoulli", return_value = 1)
 @patch("simulator.Coordinator.selectStream")
 def test_class_change_verso_cloud_ordine_delle_chiamate(select, bern, coordinator):
     # Questo test controlla che il metodo class_change invochi i metodi corretti se il job diventa di classe C
@@ -48,7 +48,7 @@ def test_class_change_verso_cloud_ordine_delle_chiamate(select, bern, coordinato
 
 
 
-@patch("simulator.Coordinator.Bernoulli", return_value=0)
+@patch("simulator.Coordinator.Bernoulli", return_value = 0)
 @patch("simulator.Coordinator.selectStream")
 def test_class_change_rimane_edge(select, bern, coordinator):
     # Questo test controlla che il metodo class_change invochi i metodi corretti se il job rimane di classe E
@@ -72,7 +72,7 @@ def test_class_change_rimane_edge(select, bern, coordinator):
     ]
 
 
-@patch("simulator.Coordinator.Exponential", return_value=3.0)
+@patch("simulator.Coordinator.Exponential", return_value = 3.0)
 @patch("simulator.Coordinator.selectStream")
 def test_schedule_scanner_arrival(stream, expo, coordinator):
 
