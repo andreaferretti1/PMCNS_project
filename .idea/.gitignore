@@ -3,3 +3,9 @@
 /workspace.xml
 # Editor-based HTTP Client requests
 /httpRequests/
+
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
