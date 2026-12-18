@@ -34,7 +34,7 @@ class Coordinator:
 
 
 
-    def start_simulation(self) -> Metrics:
+    def start_simulation(self, stop_max_clock: bool = True) -> Metrics:
 
         ## Campiono il primo arrivo
         self.schedule_scanner_arrival()
@@ -44,6 +44,12 @@ class Coordinator:
 
             ## Seleziono l'evento da simulare
             event_to_process: Event = self.calendar.get_next_event()
+
+            if stop_max_clock and event_to_process.time > self.max_clock:
+
+                self.clock = self.max_clock
+                self.metrics.finalize(self.max_clock) 
+                break
 
             assert event_to_process.time >= self.clock, (f"Clock decrescente")
 

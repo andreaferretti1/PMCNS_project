@@ -214,3 +214,12 @@ class Metrics:
     def waiting_time_cloud(self) -> float:  
         
         return self.response_time_cloud() - self.service_time_cloud()
+
+
+    def finalize(self, max_clock: float) -> None:
+        
+        if max_clock > self.total_time:
+            delta_t = max_clock - self.total_time
+            self.pop_edge += self.job_in_edge * delta_t
+            self.pop_cloud += self.job_in_cloud * delta_t
+            self.add_busy_time(delta_t, self.job_in_edge > 0, self.job_in_cloud > 0)
