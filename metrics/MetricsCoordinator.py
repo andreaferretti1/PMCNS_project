@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from metrics.Metrics import Metrics
 import csv
 
@@ -45,3 +47,21 @@ class MetricsCoordinator:
                         metrics_coordinator.utilization_cloud[i],
                         metrics_coordinator.percentile_90_response_time_edge[i]
                     ])
+
+
+
+    @staticmethod
+    def read_from_csv(filename: str = "results.csv") -> dict[tuple[float, float], dict[str, list[float]]]:
+
+        cols_to_elim = {"arrival_rate", "pc", "run"}
+        results = defaultdict(lambda: defaultdict(list))
+
+        with open(filename, mode="r", newline="") as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                key = (float(row["arrival_rate"]), float(row["pc"]))
+                for col, value in row.items():
+                    if col not in cols_to_elim:
+                        results[key][col].append(float(value))
+
+        return results

@@ -112,6 +112,8 @@ def test_schedule_scanner_arrival_oltre_max_clock(stream, expo, coordinator):
 
 
 def test_start_simulation_edge_arrival(coordinator):
+    # Imposto i valori di ritorno delle prime due chiamate al metodo is_empty del calendario per far terminare
+    # il ciclo while del coordinator dopo aver processato il primo evento
     coordinator.calendar.is_empty.side_effect = [False, True]
     coordinator.calendar.get_next_event.return_value = Event(2.0, seq = 0, event_type = EventType.EDGE_ARRIVAL)
 
@@ -137,6 +139,9 @@ def test_start_simulation_edge_arrival(coordinator):
 @pytest.mark.parametrize("change_class", [True, False])
 def test_start_simulation_edge_ends_class_e(coordinator, change_class):
     job = Job(JobClass.E)
+
+    # Imposto i valori di ritorno delle prime due chiamate al metodo is_empty del calendario per far terminare
+    # il ciclo while del coordinator dopo aver processato il primo evento
     coordinator.calendar.is_empty.side_effect = [False, True]
     coordinator.calendar.get_next_event.return_value = Event(2.0, seq = 0   , event_type = EventType.EDGE_ENDS)
 
@@ -161,6 +166,9 @@ def test_start_simulation_edge_ends_class_e(coordinator, change_class):
 
 def test_start_simulation_edge_ends_class_c(coordinator):
     job = Job(JobClass.C)
+
+    # Imposto i valori di ritorno delle prime due chiamate al metodo is_empty del calendario per far terminare
+    # il ciclo while del coordinator dopo aver processato il primo evento
     coordinator.calendar.is_empty.side_effect = [False, True]
     coordinator.calendar.get_next_event.return_value = Event(2.0, seq = 0   , event_type = EventType.EDGE_ENDS)
 
@@ -184,6 +192,8 @@ def test_start_simulation_edge_ends_class_c(coordinator):
 
 
 def test_start_simulation_cloud_ends(coordinator):
+    # Imposto i valori di ritorno delle prime due chiamate al metodo is_empty del calendario per far terminare
+    # il ciclo while del coordinator dopo aver processato il primo evento
     coordinator.calendar.is_empty.side_effect = [False, True]
     coordinator.calendar.get_next_event.return_value = Event(2.0, seq = 0   , event_type = EventType.CLOUD_ENDS)
     
