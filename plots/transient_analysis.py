@@ -1,0 +1,44 @@
+import matplotlib.pyplot as plt
+import numpy as np
+from metrics.Metrics import Metrics
+
+
+def plot_metric(
+    data: dict[int, list[tuple[float, float]]],
+    title: str,
+    ylabel: str,
+    filename: str,
+) -> None:
+    fig, ax = plt.subplots(figsize=(12, 6))
+    colors = plt.cm.viridis(np.linspace(0.0, 1.0, len(data)))
+
+    for (seed, points), color in zip(data.items(), colors):
+        times, values = zip(*points)
+        ax.plot(times, values, color=color, lw=1.2, label=f"Seed {seed}")
+
+    ax.set_title(title)
+    ax.set_xlabel("Tempo (s)")
+    ax.set_ylabel(ylabel)
+    ax.set_ylim(bottom=0.0)
+    ax.grid(True, alpha=0.6)
+    ax.legend(loc="lower right", fontsize=8.5)
+
+    fig.savefig(filename, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_transient(runs: dict[int, Metrics], arrival_rate: float, pc: float) -> None:
+    params = f"(λ={arrival_rate:g}, pc={pc:g})"
+    suffix = f"lam_{arrival_rate:g}_pc_{pc:g}.png"
+
+    rt_e = {seed: run.transient_rt_e for seed, run in runs.items()}
+    rt_cloud = {seed: run.transient_rt_cloud for seed, run in runs.items()}
+    util_edge = {seed: run.transient_utilization_edge for seed, run in runs.items()}
+    util_cloud = {seed: run.transient_utilization_cloud for seed, run in runs.items()}
+    p90 = {seed: run.transient_percentile_90 for seed, run in runs.items()}
+
+    plot_metric(rt_e, f"Analisi del Transitorio - Tempo di Risposta Medio nodo Edge Classe E {params}", "Tempo di risposta medio classe E (s)", f"transient_rt_e_{suffix}")
+    plot_metric(rt_cloud, f"Analisi del Transitorio - Tempo di Risposta Medio nodo Cloud {params}", "Tempo di risposta medio Cloud (s)", f"transient_rt_cloud_{suffix}")
+    plot_metric(util_edge, f"Analisi del Transitorio - Utilizzazione Edge {params}", "Utilizzazione Edge", f"transient_utilization_edge_{suffix}")
+    plot_metric(util_cloud, f"Analisi del Transitorio - Utilizzazione Cloud {params}", "Utilizzazione Cloud", f"transient_utilization_cloud_{suffix}")
+    plot_metric(p90, f"Analisi del Transitorio - 90° Percentile Edge Classe E {params}", "90° percentile classe E (s)", f"transient_percentile_90_{suffix}")
