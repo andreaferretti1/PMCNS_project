@@ -2,6 +2,7 @@ import config
 from simulator.Coordinator import Coordinator
 from generators.rngs import plantSeeds
 from metrics.MetricsCoordinator import MetricsCoordinator
+from plots.validation import plot_utilizations
 
 
 results: dict[tuple[float, float], MetricsCoordinator] = {}
@@ -21,3 +22,6 @@ for arrival_rate in config.ARRIVAL_RATES:
         results[(arrival_rate, pc)] = metrics_coordinator
 
 MetricsCoordinator.save_to_csv(results)
+
+if config.VALIDATION:
+    plot_utilizations("results.csv", "utilization_plot.png", config.ARRIVAL_RATES[0])

@@ -9,3 +9,5 @@ CLOUD_SERVICE_RATE : float = 1.0/0.8
 
 MAX_CLOCK : float = 10000.0 
 NUM_RUNS : int = 20 
+
+VALIDATION: bool = True
