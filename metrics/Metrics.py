@@ -198,14 +198,14 @@ class Metrics:
         if self.edge_tot_compl == 0:
             return 0.0
 
-        return (self.sum_e_finish_time - self.sum_e_arrival_time) / self.edge_tot_compl
+        return self.pop_edge / self.edge_tot_compl
 
     def response_time_cloud(self) -> float:
 
         if self.cloud_tot_compl == 0:
             return 0.0
 
-        return (self.sum_c_finish_time - self.sum_c_arrival_time) / self.cloud_tot_compl
+        return self.pop_cloud / self.cloud_tot_compl
 
     def wait_time_edge(self) -> float:
 
