@@ -1,5 +1,5 @@
 ARRIVAL_RATES : list[float] = [1.4]
-PC : list[float] = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+PC : list[float] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
 
 CLASS_E_SERVICE_RATE : float = 1.0/0.5
 CLASS_C_SERVICE_RATE : float = 1.0/0.1
@@ -7,7 +7,9 @@ EDGE_SERVICE_RATES : tuple[float, float] = (CLASS_E_SERVICE_RATE, CLASS_C_SERVIC
 
 CLOUD_SERVICE_RATE : float = 1.0/0.8
 
-MAX_CLOCK : float = 10000.0 
-NUM_RUNS : int = 20 
+MAX_CLOCK : float = 432000.0 
+NUM_RUNS : int = 64 
 
-VALIDATION: bool = True
+VALIDATION: bool = False
+
+SEEDS: list[int] = [123456789, 456789123, 789123456, 112334556, 358987567, 276548233, 893682451, 178493756] 
