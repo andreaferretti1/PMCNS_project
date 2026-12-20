@@ -55,7 +55,7 @@ class Metrics:
         self.sum_c_arrival_time : float = 0.0
         self.sum_c_finish_time : float = 0.0
 
-        self.sample : float = config.SAMPLE
+        self.sample_time : float = config.SAMPLE
         self.transient_rt_e : list [tuple[float, float]] = [(0.0, 0.0)]
         self.transient_rt_cloud : list [tuple[float, float]] = [(0.0, 0.0)]
         self.transient_utilization_edge : list [tuple[float, float]] = [(0.0, 0.0)]
@@ -65,11 +65,7 @@ class Metrics:
     def event(self, event_type : EventType, clock : float, job : Job, change_class : bool = False) -> None:
 
         self.sample(clock)
-
-        delta_t = clock - self.total_time
-        self.pop_edge += self.job_in_edge * delta_t
-        self.pop_cloud += self.job_in_cloud * delta_t
-        self.add_busy_time(delta_t, self.job_in_edge > 0, self.job_in_cloud > 0)
+        self.advance_time(clock)
 
         match event_type:
             case EventType.EDGE_ARRIVAL:
@@ -80,6 +76,14 @@ class Metrics:
 
             case EventType.CLOUD_ENDS:
                 self.cloud_ends(clock)
+
+    def advance_time(self,clock : float):
+        if clock > self.total_time:
+            delta_t = clock - self.total_time
+            self.pop_edge += self.job_in_edge * delta_t
+            self.pop_cloud += self.job_in_cloud * delta_t
+            self.add_busy_time(delta_t, self.job_in_edge > 0, self.job_in_cloud > 0)
+            
 
     def edge_arrival(self, clock : float, job : Job) -> None:
 
@@ -227,20 +231,17 @@ class Metrics:
 
     def finalize(self, max_clock: float) -> None:
         self.sample(max_clock)
-        
-        if max_clock > self.total_time:
-            delta_t = max_clock - self.total_time
-            self.pop_edge += self.job_in_edge * delta_t
-            self.pop_cloud += self.job_in_cloud * delta_t
-            self.add_busy_time(delta_t, self.job_in_edge > 0, self.job_in_cloud > 0)
+        self.advance_time(max_clock)
 
 
     def sample(self, clock: float) -> None:
-        while clock >=  self.sample:
-            self.transient_rt_e.append((self.sample, self.mean_response_time_edge()))
-            self.transient_rt_cloud.append((self.sample, self.response_time_cloud()))
-            self.transient_utilization_edge.append((self.sample, self.utilization_edge()))
-            self.transient_utilization_cloud.append((self.sample, self.utilization_cloud()))
-            self.transient_percentile_90.append((self.sample, self.percentile_90_response_time_edge()))
+        while clock >=  self.sample_time:
+            self.advance_time(self.sample_time)
+
+            self.transient_rt_e.append((self.sample_time, self.mean_response_time_edge()))
+            self.transient_rt_cloud.append((self.sample_time, self.response_time_cloud()))
+            self.transient_utilization_edge.append((self.sample_time, self.utilization_edge()))
+            self.transient_utilization_cloud.append((self.sample_time, self.utilization_cloud()))
+            self.transient_percentile_90.append((self.sample_time, self.percentile_90_response_time_edge()))
             
-            self.sample += config.SAMPLE
+            self.sample_time += config.SAMPLE
