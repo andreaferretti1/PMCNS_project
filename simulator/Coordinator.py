@@ -101,6 +101,71 @@ class Coordinator:
         return self.metrics
 
 
+    def start_transient_analysis(self, stop_max_clock: bool = True) -> Metrics:
+
+            ## Campiono il primo arrivo
+            self.schedule_scanner_arrival()
+
+            ## Eseguo il loop della simulazione
+            while not self.calendar.is_empty():
+
+                ## Seleziono l'evento da simulare
+                event_to_process: Event = self.calendar.get_next_event()
+
+                if stop_max_clock and event_to_process.time > self.max_clock:
+                    self.clock = self.max_clock
+                    self.metrics.finalize(self.max_clock)
+                    break
+
+                assert event_to_process.time >= self.clock, (f"Clock decrescente")
+
+                ## Aggiorno il clock
+                self.clock = event_to_process.time
+
+                match event_to_process.event_type:
+
+                    case EventType.EDGE_ARRIVAL:
+
+                        ## Schedulo arrivo dagli scanner
+                        self.schedule_scanner_arrival()
+
+                        ## Aggiungo job in coda al nodo Edge
+                        new_job: Job = Job(JobClass.E)
+                        self.add_job_to_edge_queue(new_job)
+                        self.metrics.event(EventType.EDGE_ARRIVAL, self.clock, new_job)
+
+                    case EventType.EDGE_ENDS:
+
+                        ## Termino il servizio
+                        completed_job = self.end_edge_node_service()
+
+                        match completed_job.job_class:
+
+                            case JobClass.E:
+
+                                change_class = self.sample_class_change()
+                                self.metrics.event(EventType.EDGE_ENDS, self.clock, completed_job, change_class)
+
+                            case JobClass.C:
+
+                                self.metrics.event(EventType.EDGE_ENDS, self.clock, completed_job)
+
+                    case EventType.CLOUD_ENDS:
+
+                        ## Termino il servizio
+                        self.end_cloud_node_service()
+
+                        completed_job = Job(JobClass.C)
+                        self.metrics.event(EventType.CLOUD_ENDS, self.clock, completed_job)
+
+                        ## Implemento feedback nel nodo Edge
+                        self.add_job_to_edge_queue(completed_job)
+
+            return self.metrics
+
+
+
+
 
 
     def schedule_scanner_arrival(self) -> None:
