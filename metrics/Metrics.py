@@ -55,13 +55,7 @@ class Metrics:
         self.sum_c_arrival_time : float = 0.0
         self.sum_c_finish_time : float = 0.0
 
-        self.sample_time : float = config.SAMPLE
-        self.transient_rt_e : list [tuple[float, float]] = [(0.0, 0.0)]
-        self.transient_rt_cloud : list [tuple[float, float]] = [(0.0, 0.0)]
-        self.transient_utilization_edge : list [tuple[float, float]] = [(0.0, 0.0)]
-        self.transient_utilization_cloud : list [tuple[float, float]] = [(0.0, 0.0)]
-        self.transient_percentile_90 :  list [tuple[float, float]] = [(0.0, 0.0)]
-
+    
     def event(self, event_type : EventType, clock : float, job : Job, change_class : bool = False) -> None:
 
         self.advance_time(clock)
@@ -230,16 +224,3 @@ class Metrics:
 
     def finalize(self, max_clock: float) -> None:
         self.advance_time(max_clock)
-
-
-    def sample(self, clock: float) -> None:
-        while clock >=  self.sample_time:
-            self.advance_time(self.sample_time)
-
-            self.transient_rt_e.append((self.sample_time, self.mean_response_time_edge()))
-            self.transient_rt_cloud.append((self.sample_time, self.response_time_cloud()))
-            self.transient_utilization_edge.append((self.sample_time, self.utilization_edge()))
-            self.transient_utilization_cloud.append((self.sample_time, self.utilization_cloud()))
-            self.transient_percentile_90.append((self.sample_time, self.percentile_90_response_time_edge()))
-            
-            self.sample_time += config.SAMPLE

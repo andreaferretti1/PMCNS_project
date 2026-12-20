@@ -2,7 +2,7 @@ import os
 
 import matplotlib.pyplot as plt
 import numpy as np
-from metrics.Metrics import Metrics
+from metrics.TransientMetrics import TransientMetrics
 
 
 def plot_metric(
@@ -29,7 +29,7 @@ def plot_metric(
     plt.close(fig)
 
 
-def plot_transient(runs: dict[int, Metrics], arrival_rate: float, pc: float) -> None:
+def plot_transient(runs: dict[int, TransientMetrics], arrival_rate: float, pc: float) -> None:
     params = f"(λ={arrival_rate:g}, pc={pc:g})"
     suffix = f"lam_{arrival_rate:g}_pc_{pc:g}.png"
 
