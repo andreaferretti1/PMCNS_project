@@ -37,7 +37,7 @@ def run_transient_analysis() -> None:
 
                 coordinator = Coordinator(config.MAX_CLOCK, arrival_rate = arrival_rate, edge_service_rates = config.EDGE_SERVICE_RATES, cloud_service_rate = config.CLOUD_SERVICE_RATE, pc = pc)
                             
-                runs[seed] = coordinator.start_simulation()
+                runs[seed] = coordinator.start_transient_analysis()
 
             plot_transient(runs, arrival_rate, pc)
 

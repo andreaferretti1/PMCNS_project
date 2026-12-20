@@ -64,7 +64,6 @@ class Metrics:
 
     def event(self, event_type : EventType, clock : float, job : Job, change_class : bool = False) -> None:
 
-        self.sample(clock)
         self.advance_time(clock)
 
         match event_type:
@@ -230,7 +229,6 @@ class Metrics:
 
 
     def finalize(self, max_clock: float) -> None:
-        self.sample(max_clock)
         self.advance_time(max_clock)
 
 

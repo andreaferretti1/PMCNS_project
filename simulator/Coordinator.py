@@ -113,14 +113,14 @@ class Coordinator:
                 event_to_process: Event = self.calendar.get_next_event()
 
                 if stop_max_clock and event_to_process.time > self.max_clock:
-                    self.clock = self.max_clock
-                    self.metrics.finalize(self.max_clock)
                     break
 
                 assert event_to_process.time >= self.clock, (f"Clock decrescente")
 
                 ## Aggiorno il clock
                 self.clock = event_to_process.time
+
+                self.metrics.sample(self.clock)
 
                 match event_to_process.event_type:
 
@@ -161,6 +161,10 @@ class Coordinator:
                         ## Implemento feedback nel nodo Edge
                         self.add_job_to_edge_queue(completed_job)
 
+            if stop_max_clock:
+                self.clock = self.max_clock
+                self.metrics.sample(self.max_clock)
+                self.metrics.finalize(self.max_clock)
             return self.metrics
 
 
