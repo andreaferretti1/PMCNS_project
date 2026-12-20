@@ -41,6 +41,22 @@ def run_transient_analysis() -> None:
 
             plot_transient(runs, arrival_rate, pc)
 
+def run_infinite_horizon_simulation() -> None:
+    max_clock = config.WARMUP + config.NUM_BATCHES * config.BATCH_SIZE
+
+    for arrival_rate in config.ARRIVAL_RATES:
+        for pc in config.PC:
+            plantSeeds(123456789)
+
+            coordinator = Coordinator(
+                max_clock,
+                arrival_rate=arrival_rate,
+                edge_service_rates=config.EDGE_SERVICE_RATES,
+                cloud_service_rate=config.CLOUD_SERVICE_RATE,
+                pc=pc,
+            )
+
+            run = coordinator.start_infinite_horizon_simulation(config.NUM_BATCHES, config.BATCH_SIZE,)
 
 def main() -> None:
     match input("Modalità:"):
@@ -48,6 +64,8 @@ def main() -> None:
             run_validation()
         case "transient":
             run_transient_analysis()
+        case "infinite":
+            run_infinite_horizon_simulation()
         case _:
             print("Comando non valido")
 
