@@ -1,5 +1,3 @@
-import config
-
 from fastdigest import TDigest
 from simulator.EventCalendar import EventType
 from simulator.Job import Job, JobClass
@@ -14,6 +12,14 @@ class Metrics:
 
 
     def __init__(self):
+
+        self.last_clock : float = 0.0
+        self.arrival_time : dict[int, float] = {}
+        self.job_in_edge: int = 0
+        self.job_in_cloud: int = 0
+        self.reset()
+
+    def reset(self) -> None:
         # counter_class_e conta il numero di richieste di classe E
         # sum_class_e_rt mantiene la somma dei tempi di risposta
 
@@ -39,9 +45,9 @@ class Metrics:
         # job_in_edge e job_in_cloud tengono traccia del 
         # numero di job attualmente in servizio nei nodi Edge e Cloud
         
-        self.arrival_time : dict[int, float] = {}
-        self.job_in_edge : int = 0
-        self.job_in_cloud : int = 0
+        #self.arrival_time : dict[int, float] = {}
+        #self.job_in_edge : int = 0
+        #self.job_in_cloud : int = 0
 
         self.pop_edge : float = 0.0
         self.pop_cloud : float = 0.0
@@ -69,10 +75,11 @@ class Metrics:
 
             case EventType.CLOUD_ENDS:
                 self.cloud_ends(clock)
-
+ 
     def advance_time(self,clock : float):
-        if clock > self.total_time:
-            delta_t = clock - self.total_time
+        if clock > self.last_clock:
+            delta_t = clock - self.last_clock
+            self.last_clock = clock
             self.pop_edge += self.job_in_edge * delta_t
             self.pop_cloud += self.job_in_cloud * delta_t
             self.add_busy_time(delta_t, self.job_in_edge > 0, self.job_in_cloud > 0)

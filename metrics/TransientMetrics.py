@@ -26,4 +26,4 @@ class TransientMetrics(Metrics):
             self.transient_utilization_cloud.append((self.sample_time, self.utilization_cloud()))
             self.transient_percentile_90.append((self.sample_time, self.percentile_90_response_time_edge()))
             
-            self.sample_time += config.SAMPLE
+            self.sample_time += self.sample_interval

@@ -1,5 +1,7 @@
 from typing import Optional
 
+from metrics.TransientMetrics import TransientMetrics
+from metrics.BatchMetrics import BatchMetrics
 from simulator.EventCalendar import EventCalendar, EventType, Event
 from simulator.Job import Job, JobClass
 from generators.Streams import Streams
@@ -62,8 +64,11 @@ class Coordinator:
         return self.metrics
 
 
-    def start_transient_analysis(self, stop_max_clock: bool = True) -> Metrics:
+    def start_transient_analysis(self, stop_max_clock: bool = True) -> TransientMetrics:
 
+            transient_metrics = TransientMetrics()
+            self.metrics = transient_metrics
+            
             ## Campiono il primo arrivo
             self.schedule_scanner_arrival()
 
@@ -81,20 +86,24 @@ class Coordinator:
                 ## Aggiorno il clock
                 self.clock = event_to_process.time
 
-                self.metrics.sample(self.clock)
+                transient_metrics.sample(self.clock)
 
                 self.simulation_step(event_to_process)
 
             if stop_max_clock:
                 self.clock = self.max_clock
-                self.metrics.sample(self.max_clock)
-                self.metrics.finalize(self.max_clock)
-            return self.metrics
+                transient_metrics.sample(self.max_clock)
+                transient_metrics.finalize(self.max_clock)
+            
+            return transient_metrics
 
 
 
 
-    def start_infinite_horizon_simulation(self, num_of_batch: int, batch_size: int, stop_max_clock: bool = True) -> Metrics:
+    def start_infinite_horizon_simulation(self, num_of_batch: int, batch_size: int,  stop_max_clock: bool = True) -> BatchMetrics:
+
+        batch_metrics = BatchMetrics(num_of_batch, batch_size)
+        self.metrics = batch_metrics
 
         ## Campiono il primo arrivo
         self.schedule_scanner_arrival()
@@ -106,8 +115,6 @@ class Coordinator:
             event_to_process: Event = self.calendar.get_next_event()
 
             if stop_max_clock and event_to_process.time > self.max_clock:
-                self.clock = self.max_clock
-                self.metrics.finalize(self.max_clock)
                 break
 
             assert event_to_process.time >= self.clock, (f"Clock decrescente")
@@ -115,9 +122,16 @@ class Coordinator:
             ## Aggiorno il clock
             self.clock = event_to_process.time
 
+            batch_metrics.update(self.clock)
+
             self.simulation_step(event_to_process)
 
-        return self.metrics
+        if stop_max_clock:
+            self.clock = self.max_clock
+            batch_metrics.update(self.max_clock)
+            batch_metrics.finalize(self.max_clock)
+
+        return batch_metrics
 
 
 
