@@ -24,7 +24,7 @@ def run_validation() -> None:
 
             results[(arrival_rate, pc)] = metrics_coordinator
 
-    MetricsCoordinator.save_to_csv(results)
+    MetricsCoordinator.save_to_csv(results, "results.csv")
     plot_utilizations("results.csv", "utilization_plot.png", config.ARRIVAL_RATES[0])
 
 
@@ -38,7 +38,8 @@ def run_transient_analysis() -> None:
                 coordinator = Coordinator(config.MAX_CLOCK, arrival_rate = arrival_rate, edge_service_rates = config.EDGE_SERVICE_RATES, cloud_service_rate = config.CLOUD_SERVICE_RATE, pc = pc)
                             
                 runs[seed] = coordinator.start_transient_analysis()
-
+            
+            MetricsCoordinator.save_to_csv(results, "tranisent_results.csv")
             plot_transient(runs, arrival_rate, pc)
 
 def run_infinite_horizon_simulation() -> None:
@@ -57,6 +58,10 @@ def run_infinite_horizon_simulation() -> None:
             )
 
             run = coordinator.start_infinite_horizon_simulation(config.NUM_BATCHES, config.BATCH_SIZE,)
+
+        MetricsCoordinator.save_to_csv(results, "infinite_results.csv")
+
+
 
 def main() -> None:
     match input("Modalità:"):

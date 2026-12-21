@@ -1,5 +1,6 @@
 from collections import defaultdict
 
+from metrics import BatchMetrics, TransientMetrics
 from metrics.Metrics import Metrics
 import csv
 
@@ -22,36 +23,75 @@ class MetricsCoordinator:
             self.utilization_cloud.append(metrics.utilization_cloud())
 
     @staticmethod
-    def save_to_csv(results, filename: str = "results.csv") -> None:
+    def save_to_csv(results, filename: str) -> None:
 
+        first = next(iter(results.values()))
+        
         with open(filename, mode='w', newline='') as file:
             writer = csv.writer(file)
-            writer.writerow(["arrival_rate", 
-                             "pc", 
-                             "run", 
-                             "mean_response_time_edge", 
-                             "utilization_edge", 
-                             "utilization_cloud", 
-                             "percentile_90_response_time_edge"])
 
-            for (arrival_rate, pc), metrics_coordinator in results.items():
-                for i in range(len(metrics_coordinator.mean_response_time_edge)):
-                    writer.writerow([
-                        arrival_rate,
-                        pc,
-                        i + 1,
-                        metrics_coordinator.mean_response_time_edge[i],
-                        metrics_coordinator.utilization_edge[i],
-                        metrics_coordinator.utilization_cloud[i],
-                        metrics_coordinator.percentile_90_response_time_edge[i]
-                    ])
+            if isinstance(first, MetricsCoordinator):
+                writer.writerow(["arrival_rate", 
+                                 "pc", 
+                                 "run", 
+                                 "mean_response_time_edge", 
+                                 "utilization_edge", 
+                                 "utilization_cloud", 
+                                 "percentile_90_response_time_edge"])
+
+                for (arrival_rate, pc), metrics_coordinator in results.items():
+                    for i, row in enumerate(zip(
+                        metrics_coordinator.mean_response_time_edge,
+                        metrics_coordinator.utilization_edge,
+                        metrics_coordinator.utilization_cloud,
+                        metrics_coordinator.percentile_90_response_time_edge,
+                    ), 1):
+                        writer.writerow([arrival_rate, pc, i, *row])
+
+            elif isinstance(first, BatchMetrics):
+                writer.writerow([
+                    "arrival_rate", "pc", "batch",
+                    "mean_response_time_edge", "response_time_cloud",
+                    "utilization_edge", "utilization_cloud",
+                    "percentile_90_response_time_edge",
+                ])
+                for (arrival_rate, pc), bm in results.items():
+                    for i, row in enumerate(zip(
+                        bm.batch_rt_e,
+                        bm.batch_rt_cloud,
+                        bm.batch_utilization_edge,
+                        bm.batch_utilization_cloud,
+                        bm.batch_percentile_90,
+                    ), 1):
+                        writer.writerow([arrival_rate, pc, i, *row])
+
+            elif isinstance(first, dict) and first and isinstance(next(iter(first.values())), TransientMetrics):
+                writer.writerow([
+                    "arrival_rate", "pc", "seed", "time",
+                    "mean_response_time_edge", "response_time_cloud",
+                    "utilization_edge", "utilization_cloud",
+                    "percentile_90_response_time_edge",
+                ])
+                for (arrival_rate, pc), runs in results.items():
+                    for seed, tm in runs.items():
+                        for (t, rt_e), (_, rt_c), (_, ue), (_, uc), (_, p90) in zip(
+                            tm.transient_rt_e,
+                            tm.transient_rt_cloud,
+                            tm.transient_utilization_edge,
+                            tm.transient_utilization_cloud,
+                            tm.transient_percentile_90,
+                        ):
+                            writer.writerow([arrival_rate, pc, seed, t, rt_e, rt_c, ue, uc, p90])
+
+            else:
+                raise TypeError(f"Tipo non supportato per save_to_csv: {type(first)}")
 
 
 
     @staticmethod
-    def read_from_csv(filename: str = "results.csv") -> dict[tuple[float, float], dict[str, list[float]]]:
+    def read_from_csv(filename: str) -> dict[tuple[float, float], dict[str, list[float]]]:
 
-        cols_to_elim = {"arrival_rate", "pc", "run"}
+        cols_to_elim = {"arrival_rate", "pc", "run", "batch"}
         results = defaultdict(lambda: defaultdict(list))
 
         with open(filename, mode="r", newline="") as file:
