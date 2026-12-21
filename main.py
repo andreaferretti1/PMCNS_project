@@ -29,6 +29,8 @@ def run_validation() -> None:
 
 
 def run_transient_analysis() -> None:
+    results = {}
+
     for arrival_rate in config.ARRIVAL_RATES:
         for pc in config.PC:
             runs = {}
@@ -39,10 +41,14 @@ def run_transient_analysis() -> None:
                             
                 runs[seed] = coordinator.start_transient_analysis()
             
-            MetricsCoordinator.save_to_csv(results, "tranisent_results.csv")
+            results[(arrival_rate, pc)] = runs
             plot_transient(runs, arrival_rate, pc)
 
+    MetricsCoordinator.save_to_csv(results, "tranisent_results.csv")
+
+
 def run_infinite_horizon_simulation() -> None:
+    results = {}
     max_clock = config.WARMUP + config.NUM_BATCHES * config.BATCH_SIZE
 
     for arrival_rate in config.ARRIVAL_RATES:
@@ -58,8 +64,9 @@ def run_infinite_horizon_simulation() -> None:
             )
 
             run = coordinator.start_infinite_horizon_simulation(config.NUM_BATCHES, config.BATCH_SIZE,)
-
-        MetricsCoordinator.save_to_csv(results, "infinite_results.csv")
+            results[(arrival_rate, pc)] = run
+    
+    MetricsCoordinator.save_to_csv(results, "infinite_results.csv")
 
 
 
