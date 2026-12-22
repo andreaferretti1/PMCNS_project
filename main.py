@@ -69,6 +69,10 @@ def run_infinite_horizon_simulation() -> None:
     MetricsCoordinator.save_to_csv(results, "infinite_results.csv")
 
 
+def autocorrelation():
+    run_infinite_horizon_simulation()
+    MetricsCoordinator.read_from_csv("infinite_results.csv")
+ 
 
 def main() -> None:
     match input("Modalità:"):

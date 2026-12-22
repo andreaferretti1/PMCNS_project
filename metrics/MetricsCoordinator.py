@@ -92,6 +92,8 @@ class MetricsCoordinator:
     @staticmethod
     def read_from_csv(filename: str) -> dict[tuple[float, float], dict[str, list[float]]]:
 
+
+        # metti in input cols_to_elim
         cols_to_elim = {"arrival_rate", "pc", "run", "batch"}
         results = defaultdict(lambda: defaultdict(list))
 

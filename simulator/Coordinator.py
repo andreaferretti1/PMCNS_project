@@ -124,9 +124,10 @@ class Coordinator:
             ## Aggiorno il clock
             self.clock = event_to_process.time
 
+            continue_simulation = batch_metrics.update(self.clock)
+
             self.simulation_step(event_to_process)
 
-            continue_simulation = batch_metrics.update(self.clock)
 
 
         return batch_metrics

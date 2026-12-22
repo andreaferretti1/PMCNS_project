@@ -16,14 +16,14 @@ class BatchMetrics(Metrics):
         self.batch_utilization_edge: list[float] = []
         self.batch_utilization_cloud: list[float] = []
         self.batch_percentile_90: list[float] = []
+        self.jobs_processed: int = 0
 
     def update(self, clock: float) -> bool:
 
-        jobs_processed = 0
         events_to_process = self.num_batches * self.batch_size
 
 
-        while len(self.batch_rt_e) < self.num_batches and clock >= self.cut and jobs_processed <= self.num_batches:
+        if len(self.batch_rt_e) < self.num_batches and clock >= self.cut and self.jobs_processed <= events_to_process:
             self.advance_time(self.cut)
 
 
@@ -35,8 +35,14 @@ class BatchMetrics(Metrics):
 
             self.reset()
             self.cut += self.batch_size
-            jobs_processed += 1
+            self.jobs_processed += 1
 
-        if jobs_processed == self.num_batches: return False     # continue_simulation in Coordinator posto a False
+        if self.jobs_processed == events_to_process: return False     # continue_simulation in Coordinator posto a False
 
         return True # continue_simulation in Coordinator posto a True
+
+
+    def event(self, event_type, clock, job, change_class = False):
+
+        if clock >= self.cut:
+            super().event(event_type, clock, job, change_class = False)
