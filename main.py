@@ -44,7 +44,7 @@ def run_transient_analysis() -> None:
             results[(arrival_rate, pc)] = runs
             plot_transient(runs, arrival_rate, pc)
 
-    MetricsCoordinator.save_to_csv(results, "tranisent_results.csv")
+    MetricsCoordinator.save_to_csv(results, "transient_results.csv")
 
 
 def run_infinite_horizon_simulation() -> None:
