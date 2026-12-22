@@ -14,4 +14,4 @@ SEEDS: list[int] = [123456789, 456789123, 789123456,  987654321 ,112334556, 2765
 
 SAMPLE : float = 1000.0
 
-WARMUP : float = 50000.0 # da valutare!!!!!
+WARMUP : float = 180000.0
