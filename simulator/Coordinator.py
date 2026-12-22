@@ -104,7 +104,7 @@ class Coordinator:
 
         batch_metrics = BatchMetrics(num_of_batch, batch_size)
         self.metrics = batch_metrics
-
+    
         ## Campiono il primo arrivo
         self.schedule_scanner_arrival()
 
