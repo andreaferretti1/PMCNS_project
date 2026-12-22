@@ -9,7 +9,6 @@ class BatchMetrics(Metrics):
         self.num_batches: int = num_batches
         self.batch_size: float = batch_size
 
-        self.warmup: bool = True
         self.cut: float = config.WARMUP
 
         self.batch_rt_e: list[float] = []
@@ -18,18 +17,26 @@ class BatchMetrics(Metrics):
         self.batch_utilization_cloud: list[float] = []
         self.batch_percentile_90: list[float] = []
 
-    def update(self, clock: float) -> None:
-        while len(self.batch_rt_e) < self.num_batches and clock >= self.cut:
+    def update(self, clock: float) -> bool:
+
+        jobs_processed = 0
+        events_to_process = self.num_batches * self.batch_size
+
+
+        while len(self.batch_rt_e) < self.num_batches and clock >= self.cut and jobs_processed <= self.num_batches:
             self.advance_time(self.cut)
 
-            if self.warmup:
-                self.warmup = False
-            else:
-                self.batch_rt_e.append(self.mean_response_time_edge())
-                self.batch_rt_cloud.append(self.response_time_cloud())
-                self.batch_utilization_edge.append(self.utilization_edge())
-                self.batch_utilization_cloud.append(self.utilization_cloud())
-                self.batch_percentile_90.append(self.percentile_90_response_time_edge())
+
+            self.batch_rt_e.append(self.mean_response_time_edge())
+            self.batch_rt_cloud.append(self.response_time_cloud())
+            self.batch_utilization_edge.append(self.utilization_edge())
+            self.batch_utilization_cloud.append(self.utilization_cloud())
+            self.batch_percentile_90.append(self.percentile_90_response_time_edge())
 
             self.reset()
             self.cut += self.batch_size
+            jobs_processed += 1
+
+        if jobs_processed == self.num_batches: return False     # continue_simulation in Coordinator posto a False
+
+        return True # continue_simulation in Coordinator posto a True

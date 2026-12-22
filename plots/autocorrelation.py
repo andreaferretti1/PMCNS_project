@@ -7,8 +7,8 @@ def plot_autocorrelation(
     batches: list[float],
     max_lag: int,
     figure_output: str,
-    metric_name: str = "Tempo di risposta medio (Edge)",
-    batch_size: int | None = None,
+    batch_size: int,
+    metric_name: str
 ) -> None:
     k = len(batches)
     r = compute_autocorrelation(batches, max_lag=max_lag)

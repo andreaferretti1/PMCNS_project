@@ -104,12 +104,14 @@ class Coordinator:
 
         batch_metrics = BatchMetrics(num_of_batch, batch_size)
         self.metrics = batch_metrics
+
+        continue_simulation = True
     
         ## Campiono il primo arrivo
         self.schedule_scanner_arrival()
 
         ## Eseguo il loop della simulazione
-        while not self.calendar.is_empty():
+        while continue_simulation:
 
             ## Seleziono l'evento da simulare
             event_to_process: Event = self.calendar.get_next_event()
@@ -122,17 +124,12 @@ class Coordinator:
             ## Aggiorno il clock
             self.clock = event_to_process.time
 
-            batch_metrics.update(self.clock)
-
             self.simulation_step(event_to_process)
 
-        if stop_max_clock:
-            self.clock = self.max_clock
-            batch_metrics.update(self.max_clock)
-            batch_metrics.finalize(self.max_clock)
+            continue_simulation = batch_metrics.update(self.clock)
+
 
         return batch_metrics
-
 
 
 
