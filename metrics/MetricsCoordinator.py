@@ -1,6 +1,7 @@
 from collections import defaultdict
 
-from metrics import BatchMetrics, TransientMetrics
+from metrics.BatchMetrics import BatchMetrics
+from metrics.TransientMetrics import TransientMetrics
 from metrics.Metrics import Metrics
 import csv
 
