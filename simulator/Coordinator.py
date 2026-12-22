@@ -134,7 +134,6 @@ class Coordinator:
 
 
 
-
     def simulation_step(self, event_to_process) -> bool:
 
         match event_to_process.event_type:
