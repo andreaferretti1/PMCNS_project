@@ -51,26 +51,7 @@ def run_transient_analysis() -> None:
 
 
 def run_infinite_horizon_simulation() -> None:
-    results = {}
-    max_clock = config.WARMUP + config.NUM_BATCHES * config.BATCH_SIZE
-
-    for arrival_rate in config.ARRIVAL_RATES:
-        for pc in config.PC:
-            plantSeeds(123456789)
-
-            coordinator = Coordinator(
-                max_clock,
-                arrival_rate=arrival_rate,
-                edge_service_rates=config.EDGE_SERVICE_RATES,
-                cloud_service_rate=config.CLOUD_SERVICE_RATE,
-                pc=pc,
-            )
-
-            run = coordinator.start_infinite_horizon_simulation(config.NUM_BATCHES, config.BATCH_SIZE,)
-            results[(arrival_rate, pc)] = run
-    
-    MetricsCoordinator.save_to_csv(results, "infinite_results.csv")
-
+    setup_infinite_horizon("infinite_results.csv")
     data = MetricsCoordinator.read_from_csv("infinite_results.csv", ["arrival_rate", "pc", "batch"])
     for (lam, pc), metrics in data.items():
         for name, batches in metrics.items():
@@ -78,12 +59,36 @@ def run_infinite_horizon_simulation() -> None:
 
 
 def autocorrelation():
-    run_infinite_horizon_simulation()
-    results = MetricsCoordinator.read_from_csv("infinite_results.csv", ["arrival_rate", "pc", "batch"])
+    setup_infinite_horizon("autocorrelation.csv")
+    results = MetricsCoordinator.read_from_csv("autocorrelation.csv", ["arrival_rate", "pc", "batch"])
 
     for (lam, pc), metrics in results.items():
         for name, batches in metrics.items():
             plot_autocorrelation(batches, 50, f"acf_{lam}_{pc}_{name}.png", config.BATCH_SIZE, name)
+
+
+def setup_infinite_horizon(filename: str):
+    results = {}
+    max_clock = config.WARMUP + config.NUM_BATCHES * config.BATCH_SIZE
+    
+    for arrival_rate in config.ARRIVAL_RATES:
+        for pc in config.PC:
+            plantSeeds(123456789)
+    
+            coordinator = Coordinator(
+                    max_clock,
+                    arrival_rate=arrival_rate,
+                    edge_service_rates=config.EDGE_SERVICE_RATES,
+                    cloud_service_rate=config.CLOUD_SERVICE_RATE,
+                    pc=pc,
+                )
+    
+            run = coordinator.start_infinite_horizon_simulation(config.NUM_BATCHES, config.BATCH_SIZE,)
+            results[(arrival_rate, pc)] = run
+
+    MetricsCoordinator.save_to_csv(results, filename)
+
+    
  
 
 def main() -> None:

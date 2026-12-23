@@ -1,3 +1,5 @@
+import os
+
 import matplotlib.pyplot as plt
 import numpy as np
 from metrics.acs import compute_autocorrelation
@@ -10,6 +12,10 @@ def plot_autocorrelation(
     batch_size: int,
     metric_name: str
 ) -> None:
+    
+    output_dir = os.path.join("output", "transient", figure_output) 
+    os.makedirs(output_dir, exist_ok=True)
+
     k = len(batches)
     r = compute_autocorrelation(batches, max_lag=max_lag)[1:]
     lags = np.arange(1, len(r) + 1)
@@ -38,5 +44,5 @@ def plot_autocorrelation(
     ax.grid(alpha=0.25)
     ax.legend(loc="upper right")
 
-    fig.savefig(figure_output, dpi=200, bbox_inches="tight")
+    fig.savefig(output_dir, dpi=200, bbox_inches="tight")
     plt.close(fig)

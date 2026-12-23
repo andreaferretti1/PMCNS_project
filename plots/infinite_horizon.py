@@ -1,3 +1,5 @@
+import os
+
 import matplotlib.pyplot as plt
 import numpy as np
 from metrics.utils import compute_confidence_interval
@@ -39,6 +41,10 @@ def plot_batch_means(
     batch_size        : opzionale, mostrato nel titolo
     theoretical_value : opzionale, linea orizzontale di riferimento
     """
+
+    output_dir = os.path.join("output", "transient", figure_output) 
+    os.makedirs(output_dir, exist_ok=True)
+
     j, mean, half_width = cumulative_confidence_interval(batches, confidence_level)
     k = len(batches)
 
@@ -66,5 +72,5 @@ def plot_batch_means(
     ax.grid(alpha=0.25)
     ax.legend(loc="upper right", fontsize=8.5)
 
-    fig.savefig(figure_output, dpi=200, bbox_inches="tight")
+    fig.savefig(output_dir, dpi=200, bbox_inches="tight")
     plt.close(fig)
