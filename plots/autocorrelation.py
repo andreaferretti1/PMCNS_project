@@ -11,8 +11,8 @@ def plot_autocorrelation(
     metric_name: str
 ) -> None:
     k = len(batches)
-    r = compute_autocorrelation(batches, max_lag=max_lag)
-    lags = np.arange(len(r) + 1)
+    r = compute_autocorrelation(batches, max_lag=max_lag)[1:]
+    lags = np.arange(1, len(r) + 1)
     band = 1.96 / np.sqrt(k)
 
     fig, ax = plt.subplots(figsize=(7, 4.2))

@@ -68,7 +68,7 @@ class Coordinator:
 
             transient_metrics = TransientMetrics()
             self.metrics = transient_metrics
-            
+
             ## Campiono il primo arrivo
             self.schedule_scanner_arrival()
 
@@ -106,7 +106,9 @@ class Coordinator:
         self.metrics = batch_metrics
 
         continue_simulation = True
-    
+
+        self.max_clock = float("inf") # così l'if di schedule_scanner_arrival è sempre True
+
         ## Campiono il primo arrivo
         self.schedule_scanner_arrival()
 
