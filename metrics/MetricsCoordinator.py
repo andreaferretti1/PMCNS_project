@@ -90,9 +90,9 @@ class MetricsCoordinator:
 
 
     @staticmethod
-    def read_from_csv(filename: str) -> dict[tuple[float, float], dict[str, list[float]]]:
-
-        cols_to_elim = {"arrival_rate", "pc", "run", "batch"}
+    def read_from_csv(filename: str, cols_to_elim=()) -> dict[tuple[float, float], dict[str, list[float]]]:
+        
+        excluded = set(cols_to_elim)
         results = defaultdict(lambda: defaultdict(list))
 
         with open(filename, mode="r", newline="") as file:
@@ -100,7 +100,7 @@ class MetricsCoordinator:
             for row in reader:
                 key = (float(row["arrival_rate"]), float(row["pc"]))
                 for col, value in row.items():
-                    if col not in cols_to_elim:
+                    if col not in excluded:
                         results[key][col].append(float(value))
 
         return results
