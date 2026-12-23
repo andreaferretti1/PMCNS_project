@@ -71,7 +71,6 @@ def run_infinite_horizon_simulation() -> None:
     
     MetricsCoordinator.save_to_csv(results, "infinite_results.csv")
 
-    df = pd.read_csv("infinite_results.csv")
     metriche = [
             ("mean_response_time_edge", "RT Edge", "Tempo (s)"),
             ("response_time_cloud", "RT Cloud", "Tempo (s)"),
@@ -83,7 +82,7 @@ def run_infinite_horizon_simulation() -> None:
     for arrival_rate in config.ARRIVAL_RATES:
             for pc in config.PC:
                 grafico_batch_means(
-                    df,
+                    "infinite_results.csv",
                     metriche,
                     filtro={"arrival_rate": arrival_rate, "pc": pc},
                     titolo_comune=f"λ={arrival_rate}, pc={pc} —",
