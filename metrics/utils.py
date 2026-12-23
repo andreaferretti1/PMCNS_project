@@ -11,7 +11,7 @@ def compute_confidence_interval(data: list[float], confidence_level = 0.95) -> t
     # Calcolo numero dati, media e deviazione standard
     n = len(data)
     mean = np.mean(data)
-    std_dev = np.std(data)
+    std_dev = np.std(data, ddof = 1)
 
     # Calcolo valore critico della t_student
     critical_value = stats.t.ppf(1 - alpha / 2, df = n-1)
