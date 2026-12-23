@@ -116,8 +116,6 @@ class Coordinator:
             ## Seleziono l'evento da simulare
             event_to_process: Event = self.calendar.get_next_event()
 
-            if stop_max_clock and event_to_process.time > self.max_clock:
-                break
 
             assert event_to_process.time >= self.clock, (f"Clock decrescente")
 
