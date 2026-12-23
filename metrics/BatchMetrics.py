@@ -35,7 +35,3 @@ class BatchMetrics(Metrics):
         return len(self.batch_rt_e) < self.num_batches
 
 
-    def event(self, event_type, clock, job, change_class = False):
-
-        if clock >= self.cut:
-            super().event(event_type, clock, job, change_class = False)

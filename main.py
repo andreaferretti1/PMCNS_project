@@ -5,7 +5,7 @@ from metrics.MetricsCoordinator import MetricsCoordinator
 from plots.validation import plot_utilizations
 from plots.transient_analysis import plot_transient
 from plots.autocorrelation import plot_autocorrelation
-from plots.infinite_horizon import grafico_batch_means
+from plots.infinite_horizon import plot_batch_means
 
 
 
@@ -71,23 +71,10 @@ def run_infinite_horizon_simulation() -> None:
     
     MetricsCoordinator.save_to_csv(results, "infinite_results.csv")
 
-    metriche = [
-            ("mean_response_time_edge", "RT Edge", "Tempo (s)"),
-            ("response_time_cloud", "RT Cloud", "Tempo (s)"),
-            ("utilization_edge", "Utilizzazione Edge", "Utilizzazione"),
-            ("utilization_cloud", "Utilizzazione Cloud", "Utilizzazione"),
-            ("percentile_90_response_time_edge", "90° percentile RT Edge", "Tempo (s)"),
-        ]
-
-    for arrival_rate in config.ARRIVAL_RATES:
-            for pc in config.PC:
-                grafico_batch_means(
-                    "infinite_results.csv",
-                    metriche,
-                    filtro={"arrival_rate": arrival_rate, "pc": pc},
-                    titolo_comune=f"λ={arrival_rate}, pc={pc} —",
-                    salva=f"batch_{arrival_rate}_{pc}.png",
-                )
+    data = MetricsCoordinator.read_from_csv("infinite_results.csv", ["arrival_rate", "pc", "batch"])
+    for (lam, pc), metrics in data.items():
+        for name, batches in metrics.items():
+            plot_batch_means(batches, f"batch_{lam}_{pc}_{name}.png", name, batch_size=config.BATCH_SIZE)
 
 
 def autocorrelation():
