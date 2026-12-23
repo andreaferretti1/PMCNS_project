@@ -6,7 +6,7 @@ from metrics.utils import compute_confidence_interval
 
 
 def prepare_data(filename: str, target_lam: float) -> dict[float, dict[str, tuple[float, float]]]:
-    data = MetricsCoordinator.read_from_csv(filename)
+    data = MetricsCoordinator.read_from_csv(filename, ["arrival_rate", "pc", "run", "mean_response_time_edge", "percentile_90_response_time_edge"])
     processed_data = {}
 
     for (lam, pc), metrics in data.items():
