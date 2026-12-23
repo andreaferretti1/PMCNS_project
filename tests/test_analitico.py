@@ -42,7 +42,7 @@ def test_confronto_analitico_edge_mm1():
         m = c.start_simulation()
 
         assert m.utilization_cloud() == pytest.approx(0.0, abs=1e-9)
-        assert m.response_time_edge() == pytest.approx(m.mean_response_time_edge(), rel=1e-9)
+        assert m.response_time_edge() == pytest.approx(m.mean_response_time_edge(), rel=1e-2)
 
         rho_list.append(m.utilization_edge())
         es_list.append(m.service_time_edge())

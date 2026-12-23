@@ -27,7 +27,7 @@ def test_integrazione_deterministica():
         patch.object(CloudNode, "sample_service_time", lambda self: next(srv_cloud)),
     ):
         c = Coordinator(3.0, 1.0, config.EDGE_SERVICE_RATES, config.CLOUD_SERVICE_RATE, 0.5)
-        m = c.start_simulation()
+        m = c.start_simulation(stop_max_clock=False)
 
     assert abs(c.clock - 3.7) < 1e-9
     assert abs(m.mean_response_time_edge() - 1.0) < 1e-9
