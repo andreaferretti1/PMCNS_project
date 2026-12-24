@@ -64,7 +64,7 @@ def autocorrelation():
 
     for (lam, pc), metrics in results.items():
         for name, batches in metrics.items():
-            plot_autocorrelation(batches, 50, f"acf_{lam}_{pc}_{name}.png", config.BATCH_SIZE, name)
+            plot_autocorrelation(batches, 20, f"acf_{lam}_{pc}_{name}.png", config.BATCH_SIZE, name)
 
 
 def setup_infinite_horizon(filename: str):

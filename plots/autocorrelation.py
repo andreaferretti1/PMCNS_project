@@ -13,8 +13,10 @@ def plot_autocorrelation(
     metric_name: str
 ) -> None:
     
-    output_dir = os.path.join("output", "transient", figure_output) 
+    output_dir = os.path.join("output", "autocorrelation")
     os.makedirs(output_dir, exist_ok=True)
+
+    output_path = os.path.join(output_dir, figure_output)
 
     k = len(batches)
     r = compute_autocorrelation(batches, max_lag=max_lag)[1:]
@@ -44,5 +46,5 @@ def plot_autocorrelation(
     ax.grid(alpha=0.25)
     ax.legend(loc="upper right")
 
-    fig.savefig(output_dir, dpi=200, bbox_inches="tight")
+    fig.savefig(output_path, dpi=200, bbox_inches="tight")
     plt.close(fig)

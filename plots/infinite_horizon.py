@@ -42,8 +42,10 @@ def plot_batch_means(
     theoretical_value : opzionale, linea orizzontale di riferimento
     """
 
-    output_dir = os.path.join("output", "transient", figure_output) 
+    output_dir = os.path.join("output", "infinite")
     os.makedirs(output_dir, exist_ok=True)
+
+    output_path = os.path.join(output_dir, figure_output)
 
     j, mean, half_width = cumulative_confidence_interval(batches, confidence_level)
     k = len(batches)
@@ -72,5 +74,5 @@ def plot_batch_means(
     ax.grid(alpha=0.25)
     ax.legend(loc="upper right", fontsize=8.5)
 
-    fig.savefig(output_dir, dpi=200, bbox_inches="tight")
+    fig.savefig(output_path, dpi=200, bbox_inches="tight")
     plt.close(fig)
