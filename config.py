@@ -16,5 +16,5 @@ SAMPLE : float = 1000.0
 
 WARMUP : float = 300000.0
 
-NUM_BATCHES: int = 512 #64
-BATCH_SIZE: float = 4000.0
+NUM_BATCHES: int = 1024 #64
+BATCH_SIZE: float = 4096.0
