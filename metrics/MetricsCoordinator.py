@@ -1,5 +1,7 @@
 from collections import defaultdict
 
+from pathlib import Path
+
 from metrics.BatchMetrics import BatchMetrics
 from metrics.TransientMetrics import TransientMetrics
 from metrics.Metrics import Metrics
@@ -27,7 +29,7 @@ class MetricsCoordinator:
     def save_to_csv(results, filename: str) -> None:
 
         first = next(iter(results.values()))
-        
+        Path(filename).parent.mkdir(parents=True, exist_ok=True)
         with open(filename, mode='w', newline='') as file:
             writer = csv.writer(file)
 
