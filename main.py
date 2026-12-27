@@ -1,6 +1,7 @@
 import config
 import config_validation
 
+from experiments.loader import load_experiment
 from simulator.Coordinator import Coordinator
 from generators.rngs import plantSeeds
 from metrics.MetricsCoordinator import MetricsCoordinator
@@ -47,26 +48,26 @@ def run_transient_analysis() -> None:
                 runs[seed] = coordinator.start_transient_analysis()
             
             results[(arrival_rate, pc)] = runs
-            plot_transient(runs, arrival_rate, pc)
+            plot_transient(runs, arrival_rate, pc, config.DIR_TRANSIENT)
 
-    MetricsCoordinator.save_to_csv(results, "transient_results.csv")
+    MetricsCoordinator.save_to_csv(results, config.TRANSIENT_CSV)
 
 
 def run_infinite_horizon_simulation() -> None:
-    setup_infinite_horizon("infinite_results.csv")
-    data = MetricsCoordinator.read_from_csv("infinite_results.csv", ["arrival_rate", "pc", "batch"])
+    setup_infinite_horizon(config.INFINITE_CSV)
+    data = MetricsCoordinator.read_from_csv(config.INFINITE_CSV, ["arrival_rate", "pc", "batch"])
     for (lam, pc), metrics in data.items():
         for name, batches in metrics.items():
-            plot_batch_means(batches, f"batch_{lam}_{pc}_{name}.png", name, batch_size=config.BATCH_SIZE)
+            plot_batch_means(batches, f"batch_{lam}_{pc}_{name}.png", name, config.DIR_INFINITE,batch_size=config.BATCH_SIZE)
 
 
 def autocorrelation():
-    setup_infinite_horizon("autocorrelation.csv")
-    results = MetricsCoordinator.read_from_csv("autocorrelation.csv", ["arrival_rate", "pc", "batch"])
+    setup_infinite_horizon(config.AUTOCORRELATION_CSV)
+    results = MetricsCoordinator.read_from_csv(config.AUTOCORRELATION_CSV, ["arrival_rate", "pc", "batch"])
 
     for (lam, pc), metrics in results.items():
         for name, batches in metrics.items():
-            plot_autocorrelation(batches, 10, f"acf_{lam}_{pc}_{name}.png", config.BATCH_SIZE, name)
+            plot_autocorrelation(batches, 10, f"acf_{lam}_{pc}_{name}.png", config.BATCH_SIZE, name, config.DIR_AUTOCORRELATION)
 
 
 def setup_infinite_horizon(filename: str):
@@ -94,7 +95,15 @@ def setup_infinite_horizon(filename: str):
  
 
 def main() -> None:
-    match input("Modalità:"):
+
+    linea = input("Modalità:").split()
+
+    comando, *experiment = linea
+
+    if experiment:
+        load_experiment(experiment[0])
+
+    match comando:
         case "validation":
             run_validation()
         case "transient":

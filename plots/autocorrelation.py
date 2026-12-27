@@ -10,10 +10,10 @@ def plot_autocorrelation(
     max_lag: int,
     figure_output: str,
     batch_size: int,
-    metric_name: str
+    metric_name: str,
+    output_dir: str
 ) -> None:
     
-    output_dir = os.path.join("output", "autocorrelation")
     os.makedirs(output_dir, exist_ok=True)
 
     output_path = os.path.join(output_dir, figure_output)

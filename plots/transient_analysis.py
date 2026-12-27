@@ -29,11 +29,10 @@ def plot_metric(
     plt.close(fig)
 
 
-def plot_transient(runs: dict[int, TransientMetrics], arrival_rate: float, pc: float) -> None:
+def plot_transient(runs: dict[int, TransientMetrics], arrival_rate: float, pc: float, output_dir: str) -> None:
     params = f"(λ={arrival_rate:g}, pc={pc:g})"
     suffix = f"lam_{arrival_rate:g}_pc_{pc:g}.png"
-
-    output_dir = os.path.join("output", "transient", f"lam_{arrival_rate:g}_pc_{pc:g}") 
+ 
     os.makedirs(output_dir, exist_ok=True)
 
     rt_e = {seed: run.transient_rt_e for seed, run in runs.items()}

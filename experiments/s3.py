@@ -1,0 +1,10 @@
+ARRIVAL_RATES : list[float] = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8]
+PC : list[float] = [0.4] 
+
+TRANSIENT_CSV: str = f"transient/s1/transient_s3.csv"
+INFINITE_CSV: str = f"infinite/s1/infinite_s3.csv"
+AUTOCORRELATION_CSV: str = f"autocorrelation/s1/autocorrelation_s3.csv"
+
+DIR_TRANSIENT: str = f"output/transient/s3/"
+DIR_INFINITE: str = f"output/infinite/s3/"
+DIR_AUTOCORRELATION: str = f"output/autocorrelation/s3/"

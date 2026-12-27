@@ -27,6 +27,7 @@ def plot_batch_means(
     batches: list[float],
     figure_output: str,
     metric_name: str,
+    output_dir: str,
     ylabel: str | None = None,
     batch_size: float | None = None,
     confidence_level: float = 0.95,
@@ -42,7 +43,6 @@ def plot_batch_means(
     theoretical_value : opzionale, linea orizzontale di riferimento
     """
 
-    output_dir = os.path.join("output", "infinite")
     os.makedirs(output_dir, exist_ok=True)
 
     output_path = os.path.join(output_dir, figure_output)
