@@ -8,3 +8,5 @@ AUTOCORRELATION_CSV: str = f"autocorrelation/s4/autocorrelation_s4.csv"
 DIR_TRANSIENT: str = f"output/transient/s4/"
 DIR_INFINITE: str = f"output/infinite/s4/"
 DIR_AUTOCORRELATION: str = f"output/autocorrelation/s4/"
+
+WARMUP : float = 300000.0
