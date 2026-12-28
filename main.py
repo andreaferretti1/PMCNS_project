@@ -6,6 +6,7 @@ from experiments.loader import load_experiment
 from simulator.Coordinator import Coordinator
 from generators.rngs import plantSeeds
 from metrics.MetricsCoordinator import MetricsCoordinator
+from metrics.table import print_infinite_tables
 from plots.validation import plot_utilizations
 from plots.transient_analysis import plot_transient
 from plots.autocorrelation import plot_autocorrelation
@@ -124,6 +125,8 @@ def main() -> None:
             autocorrelation()
         case "results":
             plot_infinite_overlay()
+        case "table":
+            print_infinite_tables(config.INFINITE_CSV)
         case _:
             print("Comando non valido")
 
