@@ -25,3 +25,5 @@ AUTOCORRELATION_CSV: str = f""
 DIR_TRANSIENT: str = f""
 DIR_INFINITE: str = f""
 DIR_AUTOCORRELATION: str = f""
+
+ESCLUSI: list[tuple[float, float]] = []

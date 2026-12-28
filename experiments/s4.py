@@ -10,3 +10,5 @@ DIR_INFINITE: str = f"output/infinite/s4/"
 DIR_AUTOCORRELATION: str = f"output/autocorrelation/s4/"
 
 WARMUP : float = 300000.0
+
+ESCLUSI: list[tuple[float, float]] = [(1.55, 0.8)]

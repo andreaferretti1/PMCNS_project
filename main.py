@@ -96,6 +96,7 @@ def setup_infinite_horizon(filename: str):
 
 def plot_infinite_overlay() -> None:
     data = MetricsCoordinator.read_from_csv(config.INFINITE_CSV, ["arrival_rate", "pc", "batch"])
+    data = {key: value for key, value in data.items() if key not in config.ESCLUSI}
     scenario = os.path.basename(os.path.normpath(config.DIR_INFINITE)).upper()
 
     for name in next(iter(data.values())):
