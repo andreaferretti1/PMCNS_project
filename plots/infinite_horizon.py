@@ -76,3 +76,78 @@ def plot_batch_means(
 
     fig.savefig(output_path, dpi=200, bbox_inches="tight")
     plt.close(fig)
+
+
+
+def plot_batch_means_overlay(
+    data: dict[tuple[float, float], dict[str, list[float]]],
+    metric_name: str,
+    figure_output: str,
+    output_dir: str,
+    scenario: str,
+    batch_size: float | None = None,
+    ) -> None:
+    """Sovrappone le medie cumulative di tutte le configurazioni di uno scenario.
+
+    data : {(arrival_rate, pc): {nome_metrica: medie dei batch}}
+    """
+    os.makedirs(output_dir, exist_ok=True)
+
+    configs = sorted(data)
+    rates = sorted({lam for lam, _ in configs})
+    pcs = sorted({pc for _, pc in configs})
+
+    # S4: variano entrambi i parametri -> colore = pc, tratto = lambda
+    both_vary = len(rates) > 1 and len(pcs) > 1
+    n_colors = len(pcs) if both_vary else len(configs)
+    if n_colors <= 10:
+        colors = plt.get_cmap("tab10").colors[:n_colors]
+    else:
+        colors = plt.get_cmap("turbo")(np.linspace(0.05, 0.95, n_colors))
+    styles = ["-", "--", ":", "-."]
+
+    fig, ax = plt.subplots(figsize=(8, 4.8))
+    lows, highs = [], []
+
+    for i, (lam, pc) in enumerate(configs):
+        j, mean, _ = cumulative_confidence_interval(data[(lam, pc)][metric_name])
+
+        color = colors[pcs.index(pc)] if both_vary else colors[i]
+        style = styles[rates.index(lam) % len(styles)] if both_vary else "-"
+
+        parts = []
+        if len(rates) > 1:
+            parts.append(f"λ={lam:g}")
+        if len(pcs) > 1:
+            parts.append(f"pc={pc:g}")
+        label = ", ".join(parts) or f"λ={lam:g}, pc={pc:g}"
+
+        ax.plot(j, mean, color=color, ls=style, lw=1.4, label=label)
+
+        # I primi batch sono molto instabili: non contano per la scala
+        skip = min(5, len(mean) // 4)
+        lows.append(mean[skip:].min())
+        highs.append(mean[skip:].max())
+
+    low, high = min(lows), max(highs)
+    pad = 0.08 * (high - low) if high > low else 0.1 * abs(high) + 1e-9
+    ax.set_ylim(low - pad, high + pad)
+
+    info = [scenario]
+    if len(rates) == 1:
+        info.append(f"λ={rates[0]:g}")
+    if len(pcs) == 1:
+        info.append(f"pc={pcs[0]:g}")
+    info.append(f"k={len(data[configs[0]][metric_name])}")
+    if batch_size is not None:
+        info.append(f"b={batch_size:g}")
+
+    ax.set_title(f"Media cumulativa dei batch — {metric_name}\n({', '.join(info)})", fontsize=11)
+    ax.set_xlabel("Numero di batch")
+    ax.set_ylabel(metric_name)
+    ax.grid(alpha=0.25)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14),
+              ncol=min(4, len(configs)), fontsize=8.5, frameon=False)
+
+    fig.savefig(os.path.join(output_dir, figure_output), dpi=200, bbox_inches="tight")
+    plt.close(fig)

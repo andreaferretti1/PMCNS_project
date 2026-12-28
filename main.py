@@ -1,5 +1,6 @@
 import config
 import config_validation
+import os
 
 from experiments.loader import load_experiment
 from simulator.Coordinator import Coordinator
@@ -8,7 +9,7 @@ from metrics.MetricsCoordinator import MetricsCoordinator
 from plots.validation import plot_utilizations
 from plots.transient_analysis import plot_transient
 from plots.autocorrelation import plot_autocorrelation
-from plots.infinite_horizon import plot_batch_means
+from plots.infinite_horizon import plot_batch_means, plot_batch_means_overlay
 
 
 
@@ -91,7 +92,15 @@ def setup_infinite_horizon(filename: str):
 
     MetricsCoordinator.save_to_csv(results, filename)
 
-    
+
+
+def plot_infinite_overlay() -> None:
+    data = MetricsCoordinator.read_from_csv(config.INFINITE_CSV, ["arrival_rate", "pc", "batch"])
+    scenario = os.path.basename(os.path.normpath(config.DIR_INFINITE)).upper()
+
+    for name in next(iter(data.values())):
+        plot_batch_means_overlay(data, name, f"confronto_{name}.png", config.DIR_INFINITE,
+                                 scenario, batch_size=config.BATCH_SIZE)
  
 
 def main() -> None:
@@ -112,6 +121,8 @@ def main() -> None:
             run_infinite_horizon_simulation()
         case "autocorrelation":
             autocorrelation()
+        case "results":
+            plot_infinite_overlay()
         case _:
             print("Comando non valido")
 
