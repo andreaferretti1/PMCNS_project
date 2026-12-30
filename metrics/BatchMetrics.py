@@ -16,6 +16,7 @@ class BatchMetrics(Metrics):
         self.batch_utilization_edge: list[float] = []
         self.batch_utilization_cloud: list[float] = []
         self.batch_percentile_90: list[float] = []
+        self.batch_population_edge: list[float] = []
         self.jobs_processed: int = 0
         self.warming_up = True
 
@@ -30,6 +31,7 @@ class BatchMetrics(Metrics):
                 self.batch_utilization_edge.append(self.utilization_edge())
                 self.batch_utilization_cloud.append(self.utilization_cloud())
                 self.batch_percentile_90.append(self.percentile_90_response_time_edge())
+                self.batch_population_edge.append(self.population_edge())
             self.reset()
             self.cut += self.batch_size
         return len(self.batch_rt_e) < self.num_batches

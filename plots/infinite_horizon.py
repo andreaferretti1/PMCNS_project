@@ -151,3 +151,48 @@ def plot_batch_means_overlay(
 
     fig.savefig(os.path.join(output_dir, figure_output), dpi=200, bbox_inches="tight")
     plt.close(fig)
+
+
+def plot_population(
+    data: dict[tuple[float, float], dict[str, list[float]]],
+    metric_name: str,
+    figure_output: str,
+    output_dir: str,
+    ylabel: str | None = None,
+    confidence_level: float = 0.95,
+) -> None:
+    """Media finale (con IC) in funzione di lambda, con una curva per ciascun pc."""
+    os.makedirs(output_dir, exist_ok=True)
+
+    rates = sorted({lam for lam, _ in data})
+    pcs = sorted({pc for _, pc in data})
+    colors = plt.get_cmap("tab10").colors
+
+    fig, ax = plt.subplots(figsize=(8.5, 5))
+
+    for i, pc in enumerate(pcs):
+        xs, means, hws = [], [], []
+        for lam in rates:
+            if (lam, pc) in data and metric_name in data[(lam, pc)]:
+                mean, hw, _, _ = compute_confidence_interval(
+                    data[(lam, pc)][metric_name], confidence_level
+                )
+                xs.append(lam)
+                means.append(mean)
+                hws.append(hw)
+
+        ax.errorbar(
+            xs, means, yerr=hws,
+            marker="o", markersize=4, lw=1.5, capsize=3,
+            color=colors[i % len(colors)],
+            label=f"pc = {pc:g}",
+        )
+
+    ax.set_title(f"{ylabel or metric_name} al variare di λ e pc (IC {confidence_level * 100:g}%)")
+    ax.set_xlabel("Tasso di arrivo λ (scan/s)")
+    ax.set_ylabel(ylabel or metric_name)
+    ax.grid(alpha=0.25)
+    ax.legend(title="Probabilità Cloud", loc="upper left", ncol=2, fontsize=8.5)
+
+    fig.savefig(os.path.join(output_dir, figure_output), dpi=200, bbox_inches="tight")
+    plt.close(fig)

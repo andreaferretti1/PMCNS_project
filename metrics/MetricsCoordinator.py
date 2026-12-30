@@ -68,6 +68,12 @@ class MetricsCoordinator:
                     ), 1):
                         writer.writerow([arrival_rate, pc, i, *row])
 
+            elif isinstance(first, list):
+                writer.writerow(["arrival_rate", "pc", "batch", "population_edge"])
+                for (arrival_rate, pc), pops in results.items():
+                    for i, pop in enumerate(pops, 1):
+                        writer.writerow([arrival_rate, pc, i, pop])
+
             elif isinstance(first, dict) and first and isinstance(next(iter(first.values())), TransientMetrics):
                 writer.writerow([
                     "arrival_rate", "pc", "seed", "time",
