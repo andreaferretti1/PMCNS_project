@@ -3,14 +3,14 @@ from enum import Enum
 from typing import List
 import heapq
 
+from simulator.Job import Job
+
 
 class EventType(Enum):
     EDGE_ARRIVAL = 0
     EDGE_ENDS = 1
     CLOUD_ENDS = 2
-    EDGE_ENDS_E = 3
-    EDGE_ENDS_C = 4
-    COOLDOWN_ENDS = 5
+    COOLDOWN_ENDS = 4
 
 
 @dataclass(order=True)
@@ -18,6 +18,7 @@ class Event:
     time: float
     seq: int
     event_type: EventType = field(compare = False)
+    payload: Job = None
 
 
 class EventCalendar:
@@ -29,11 +30,12 @@ class EventCalendar:
 
     def schedule_event(self,
                        time: float,
-                       event_type: EventType) -> None:
+                       event_type: EventType,
+                       payload: Job = None ) -> None:
 
         assert time >= 0
 
-        event = Event(time = time, seq = self.seq, event_type = event_type)
+        event = Event(time = time, seq = self.seq, event_type = event_type, payload=payload)
         self.seq += 1
 
         heapq.heappush(self.events, event)

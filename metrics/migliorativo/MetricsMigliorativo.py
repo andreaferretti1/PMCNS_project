@@ -20,10 +20,6 @@ class MetricsMigliorativo(Metrics):
             self.area_busy_edge += min(self.job_in_edge, self.server_edge) * delta_t
         super().advance_time(clock)
 
-    def event(self, event_type, clock, job, change_class = False):
-        if event_type in (EventType.EDGE_ENDS_E, EventType.EDGE_ENDS_C):
-            event_type = EventType.EDGE_ENDS
-        super().event(event_type, clock, job, change_class)
 
     # per le operazioni di scale-in scale-out va chiamata dal coordinator
     def scaled(self, clock, server):
@@ -61,7 +57,7 @@ class MetricsMigliorativo(Metrics):
         if self.total_time == 0.0:
             return 0.0
         
-        return 60.0 * self.scaling_ops / self.total_time
+        return 60.0 * self.scaling_counter / self.total_time
 
     def mean_busy_server(self):
         if self.total_time == 0.0:
