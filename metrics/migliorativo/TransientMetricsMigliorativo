@@ -1,0 +1,12 @@
+from metrics import TransientMetrics
+from metrics.migliorativo import MetricsMigliorativo
+
+
+class TransientMetricsMigliorativo(MetricsMigliorativo, TransientMetrics):
+
+    def __init__(self, *args, **args_name):
+        self.transient_servers_edge = [(0.0, 1.0)]
+        self.transient_scaling_ops = [(0.0, 0.0)]
+        super().__init__(*args, **args_name)
+
+    def sample(self, clock: float) -> None:

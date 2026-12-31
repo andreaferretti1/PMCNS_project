@@ -1,6 +1,4 @@
-from metrics.BatchMetrics import BatchMetrics
 from metrics.Metrics import Metrics
-from metrics.TransientMetrics import TransientMetrics
 from simulator.EventCalendar import EventType
 
 class MetricsMigliorativo(Metrics):
@@ -40,4 +38,33 @@ class MetricsMigliorativo(Metrics):
         return self.area_busy_edge/ self.area_active_server_edge
 
     def service_time_edge(self):
-        return super().service_time_edge()
+        if self.edge_tot_compl == 0.0:
+            return 0.0
+        
+        return self.area_busy_edge/ self.edge_tot_compl
+
+    def population_queue_edge(self):
+        if self.total_time == 0.0:
+            return 0.0
+
+        return (self.pop_edge - self.area_busy_edge) / self.total_time
+
+    # per il numero medio di serventi attivi
+    def mean_server_edge(self):
+        if self.total_time == 0.0:
+            return 0.0
+        
+        return self.area_active_server_edge / self.total_time
+
+    # per il calcolo della frequenza di operazioni di scaling al minuto
+    def scaling_frequency(self):
+        if self.total_time == 0.0:
+            return 0.0
+        
+        return 60.0 * self.scaling_ops / self.total_time
+
+    def mean_busy_server(self):
+        if self.total_time == 0.0:
+            return 0.0
+                
+        return self.area_busy_edge/ self.total_time
