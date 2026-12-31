@@ -19,9 +19,9 @@ class MetricsCoordinatorMigliorativo(MetricsCoordinator):
         super().save_run(metrics)
 
         if metrics.total_time > 0:
-            self.server_active_edge(metrics.mean_server_edge())
-            self.busy_server_edge(metrics.mean_busy_server())
-            self.scaling_frequency(metrics.scaling_frequency())
+            self.server_active_edge.append(metrics.mean_server_edge())
+            self.busy_server_edge.append(metrics.mean_busy_server())
+            self.scaling_frequency.append(metrics.scaling_frequency())
 
     @staticmethod
     def save_to_csv(results, filename: str) -> None:
@@ -47,8 +47,8 @@ class MetricsCoordinatorMigliorativo(MetricsCoordinator):
                         bm.batch_utilization_edge,
                         bm.batch_utilization_cloud,
                         bm.batch_percentile_90,
-                        bm.batch_servers_edge,
-                        bm.batch_busy_servers,
+                        bm.batch_server_edge,
+                        bm.batch_busy_server,
                         bm.batch_scaling_ops,
                     ), 1):
                         writer.writerow([arrival_rate, pc, i, *row])
@@ -69,8 +69,8 @@ class MetricsCoordinatorMigliorativo(MetricsCoordinator):
                             tm.transient_utilization_edge,
                             tm.transient_utilization_cloud,
                             tm.transient_percentile_90,
-                            tm.transient_servers_edge,
-                            tm.transient_busy_servers,
+                            tm.transient_server_edge,
+                            tm.transient_busy_server,
                             tm.transient_scaling_ops,
                         ):
                             writer.writerow([arrival_rate, pc, seed, t, rt_e, rt_c, ue, uc, p90, x, busy, ops])
