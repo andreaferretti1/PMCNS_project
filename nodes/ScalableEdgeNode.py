@@ -93,7 +93,7 @@ class ScalableEdgeNode:
     def scale_in(self) -> bool:
 
         # Se ci sono server che non servono alcun job diminuisco il numero di server attivi
-        if 1 < self.servers < self.busy_servers:
+        if 1 < self.servers  and self.busy_servers < self.servers:
             self.servers -= 1
             return True
 
