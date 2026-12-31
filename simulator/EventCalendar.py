@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List
+from typing import List, Optional
 import heapq
 
 from simulator.Job import Job
@@ -18,7 +18,7 @@ class Event:
     time: float
     seq: int
     event_type: EventType = field(compare = False)
-    payload: Job = None
+    payload: Optional[Job] = None
 
 
 class EventCalendar:
@@ -31,7 +31,7 @@ class EventCalendar:
     def schedule_event(self,
                        time: float,
                        event_type: EventType,
-                       payload: Job = None ) -> None:
+                       payload: Optional[Job] = None ) -> None:
 
         assert time >= 0
 
