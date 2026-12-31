@@ -9,6 +9,14 @@ DIR_TRANSIENT: str = f"output/transient/s4/"
 DIR_INFINITE: str = f"output/infinite/s4/"
 DIR_AUTOCORRELATION: str = f"output/autocorrelation/s4/"
 
+MIGLIORATIVO_TRANSIENT_CSV: str = f"transient/migliorativo/s4/transient_s4.csv"
+MIGLIORATIVO_INFINITE_CSV: str = f"infinite/migliorativo/s4/infinite_s4.csv"
+MIGLIORATIVO_AUTOCORRELATION_CSV: str = f"autocorrelation/migliorativo/s4/autocorrelation_s4.csv"
+
+MIGLIORATIVO_DIR_TRANSIENT: str = f"output/migliorativo/transient/s4/"
+MIGLIORATIVO_DIR_INFINITE: str = f"output/migliorativo/infinite/s4/"
+MIGLIORATIVO_DIR_AUTOCORRELATION: str = f"output/migliorativo/autocorrelation/s4/"
+
 WARMUP : float = 300000.0
 
 ESCLUSI: list[tuple[float, float]] = [(1.55, 0.8)]
