@@ -148,7 +148,7 @@ class Coordinator:
 
 
 
-    def simulation_step(self, event_to_process) -> bool:
+    def simulation_step(self, event_to_process: Event):
 
         match event_to_process.event_type:
 
@@ -188,9 +188,6 @@ class Coordinator:
 
                 ## Implemento feedback nel nodo Edge
                 self.add_job_to_edge_queue(completed_job)
-
-        return False
-
 
 
 
