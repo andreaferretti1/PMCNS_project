@@ -20,11 +20,11 @@ class TransientMetrics(Metrics):
         while clock >=  self.sample_time:
             self.advance_time(self.sample_time)
 
-            self.record_batch()
+            self.record_sample()
 
             self.sample_time += self.sample_interval
 
-    def record_batch(self)-> None:
+    def record_sample(self)-> None:
         self.transient_rt_e.append((self.sample_time, self.mean_response_time_edge()))
         self.transient_rt_cloud.append((self.sample_time, self.response_time_cloud()))
         self.transient_utilization_edge.append((self.sample_time, self.utilization_edge()))
