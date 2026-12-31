@@ -9,4 +9,12 @@ DIR_TRANSIENT: str = f"output/transient/s2/"
 DIR_INFINITE: str = f"output/infinite/s2/"
 DIR_AUTOCORRELATION: str = f"output/autocorrelation/s2/"
 
+MIGLIORATIVO_TRANSIENT_CSV: str = f"transient/migliorativo/s2/transient_s2.csv"
+MIGLIORATIVO_INFINITE_CSV: str = f"infinite/migliorativo/s2/infinite_s2.csv"
+MIGLIORATIVO_AUTOCORRELATION_CSV: str = f"autocorrelation/migliorativo/s2/autocorrelation_s2.csv"
+
+MIGLIORATIVO_DIR_TRANSIENT: str = f"output/migliorativo/transient/s2/"
+MIGLIORATIVO_DIR_INFINITE: str = f"output/migliorativo/infinite/s2/"
+MIGLIORATIVO_DIR_AUTOCORRELATION: str = f"output/migliorativo/autocorrelation/s2/"
+
 WARMUP : float = 300000.0
