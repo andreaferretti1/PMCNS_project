@@ -6,10 +6,11 @@ from experiments.loader import load_experiment
 from simulator.Coordinator import Coordinator
 from generators.rngs import plantSeeds
 from metrics.MetricsCoordinator import MetricsCoordinator
+from metrics.table import print_infinite_tables
 from plots.validation import plot_utilizations
 from plots.transient_analysis import plot_transient
 from plots.autocorrelation import plot_autocorrelation
-from plots.infinite_horizon import plot_batch_means, plot_batch_means_overlay
+from plots.infinite_horizon import plot_batch_means, plot_batch_means_overlay, plot_population
 
 
 
@@ -96,12 +97,39 @@ def setup_infinite_horizon(filename: str):
 
 def plot_infinite_overlay() -> None:
     data = MetricsCoordinator.read_from_csv(config.INFINITE_CSV, ["arrival_rate", "pc", "batch"])
+    data = {key: value for key, value in data.items() if key not in config.ESCLUSI}
     scenario = os.path.basename(os.path.normpath(config.DIR_INFINITE)).upper()
 
     for name in next(iter(data.values())):
         plot_batch_means_overlay(data, name, f"confronto_{name}.png", config.DIR_INFINITE,
                                  scenario, batch_size=config.BATCH_SIZE)
- 
+
+
+
+def run_population_edge() -> None:
+    results = {}
+    max_clock = config.WARMUP + config.NUM_BATCHES * config.BATCH_SIZE
+
+    for arrival_rate in config.ARRIVAL_RATES:
+        for pc in config.PC:
+            if (arrival_rate, pc) in config.ESCLUSI:
+                continue
+
+            plantSeeds(123456789)
+
+            coordinator = Coordinator(max_clock, arrival_rate=arrival_rate, edge_service_rates=config.EDGE_SERVICE_RATES, cloud_service_rate=config.CLOUD_SERVICE_RATE, pc=pc)
+
+            run = coordinator.start_infinite_horizon_simulation(
+                config.NUM_BATCHES,
+                config.BATCH_SIZE,
+            )
+            results[(arrival_rate, pc)] = run.batch_population_edge
+
+    MetricsCoordinator.save_to_csv(results, config.INFINITE_CSV)
+    data = MetricsCoordinator.read_from_csv(config.INFINITE_CSV, ["arrival_rate", "pc", "batch"])
+    plot_population(data, metric_name="population_edge", figure_output="population_edge_grid.png", output_dir=config.DIR_INFINITE, ylabel="Popolazione media nodo Edge E[N_E]")
+
+
 
 def main() -> None:
 
@@ -123,6 +151,10 @@ def main() -> None:
             autocorrelation()
         case "results":
             plot_infinite_overlay()
+        case "table":
+            print_infinite_tables(config.INFINITE_CSV)
+        case "soglie":
+            run_population_edge()
         case _:
             print("Comando non valido")
 
