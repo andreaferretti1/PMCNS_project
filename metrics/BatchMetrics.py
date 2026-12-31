@@ -26,14 +26,16 @@ class BatchMetrics(Metrics):
             if self.warming_up:
                 self.warming_up = False
             else:
-                self.batch_rt_e.append(self.mean_response_time_edge())
-                self.batch_rt_cloud.append(self.response_time_cloud())
-                self.batch_utilization_edge.append(self.utilization_edge())
-                self.batch_utilization_cloud.append(self.utilization_cloud())
-                self.batch_percentile_90.append(self.percentile_90_response_time_edge())
-                self.batch_population_edge.append(self.population_edge())
+                self.record_batch()
             self.reset()
             self.cut += self.batch_size
         return len(self.batch_rt_e) < self.num_batches
 
 
+    def record_batch(self)-> None:
+        self.batch_rt_e.append(self.mean_response_time_edge())
+        self.batch_rt_cloud.append(self.response_time_cloud())
+        self.batch_utilization_edge.append(self.utilization_edge())
+        self.batch_utilization_cloud.append(self.utilization_cloud())
+        self.batch_percentile_90.append(self.percentile_90_response_time_edge())
+        self.batch_population_edge.append(self.population_edge())
