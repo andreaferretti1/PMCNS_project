@@ -15,8 +15,8 @@ class Metrics:
 
         self.last_clock : float = 0.0
         self.arrival_time : dict[int, float] = {}
-        self.job_in_edge: int = 0
-        self.job_in_cloud: int = 0
+        self.job_in_edge : int = 0
+        self.job_in_cloud : int = 0
         self.reset()
 
     def reset(self) -> None:

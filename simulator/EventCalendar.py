@@ -8,6 +8,9 @@ class EventType(Enum):
     EDGE_ARRIVAL = 0
     EDGE_ENDS = 1
     CLOUD_ENDS = 2
+    EDGE_ENDS_E = 3
+    EDGE_ENDS_C = 4
+    COOLDOWN_ENDS = 5
 
 
 @dataclass(order=True)
