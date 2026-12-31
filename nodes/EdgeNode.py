@@ -43,7 +43,6 @@ class EdgeNode:
 
 
 
-
     def sample_service_time(self) -> float:
 
         assert len(self.queue) > 0
@@ -54,4 +53,3 @@ class EdgeNode:
 
         ## Campiono
         return Exponential(1.0 / self.service_rates[job_class])
-
