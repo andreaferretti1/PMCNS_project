@@ -1,6 +1,9 @@
 from typing import Optional
 
 from generators.Streams import Streams
+from metrics.migliorativo.BatchMetricsMigliorativo import BatchMetricsMigliorativo         
+from metrics.migliorativo.MetricsMigliorativo import MetricsMigliorativo                   
+from metrics.migliorativo.TransientMetricsMigliorativo import TransientMetricsMigliorativo  
 from nodes.ScalableEdgeNode import ScalableEdgeNode
 from nodes.ScalingController import ScalingController
 from simulator.Coordinator import Coordinator
@@ -9,6 +12,10 @@ from simulator.Job import Job
 
 
 class ScalingCoordinator(Coordinator):
+
+    metrics_class = MetricsMigliorativo
+    transient_metrics_class = TransientMetricsMigliorativo
+    batch_metrics_class = BatchMetricsMigliorativo
 
     def __init__(self,
                  max_clock: float,
@@ -110,6 +117,7 @@ class ScalingCoordinator(Coordinator):
 
             ## Se è stato effettuato scale-in avvio il periodo di cooldown
             if has_scaled:
+                self.metrics.scaled(self.clock, self.edge_node.servers)
                 self.start_cooldown()
 
 
@@ -123,6 +131,7 @@ class ScalingCoordinator(Coordinator):
 
         ## Faccio scale-out e avvio il periodo di cooldown
         return_value = self.edge_node.scale_out()
+        self.metrics.scaled(self.clock, self.edge_node.servers)
 
         if return_value:
             job_to_schedule, service_time = return_value

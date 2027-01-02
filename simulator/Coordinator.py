@@ -15,6 +15,10 @@ from metrics.Metrics import Metrics
 
 class Coordinator:
 
+    metrics_class = Metrics
+    transient_metrics_class = TransientMetrics
+    batch_metrics_class = BatchMetrics
+
     def __init__(self,
                  max_clock: float,
                  arrival_rate: float,
@@ -33,7 +37,7 @@ class Coordinator:
         self.edge_node = EdgeNode((Streams.EDGE_SERVICE_E, Streams.EDGE_SERVICE_C), edge_service_rates)
         self.cloud_node: CloudNode = CloudNode(Streams.CLOUD_SERVICE, cloud_service_rate)
 
-        self.metrics: Metrics = Metrics()
+        self.metrics: Metrics = self.metrics_class()
 
 
 
@@ -73,7 +77,7 @@ class Coordinator:
     def start_transient_analysis(self, stop_max_clock: bool = True) -> TransientMetrics:
 
             ## Istanzio la classe per raccogliere le metriche
-            transient_metrics = TransientMetrics()
+            transient_metrics = self.transient_metrics_class()
             self.metrics = transient_metrics
 
             ## Campiono il primo arrivo
@@ -115,7 +119,7 @@ class Coordinator:
     def start_infinite_horizon_simulation(self, num_of_batch: int, batch_size: int) -> BatchMetrics:
 
         ## Istanzio la classe per raccogliere correttamente le metriche
-        batch_metrics = BatchMetrics(num_of_batch, batch_size)
+        batch_metrics = self.batch_metrics_class(num_of_batch, batch_size)
         self.metrics = batch_metrics
 
         continue_simulation = True
