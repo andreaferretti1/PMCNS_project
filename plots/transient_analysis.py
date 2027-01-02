@@ -40,9 +40,13 @@ def plot_transient(runs: dict[int, TransientMetrics], arrival_rate: float, pc: f
     util_edge = {seed: run.transient_utilization_edge for seed, run in runs.items()}
     util_cloud = {seed: run.transient_utilization_cloud for seed, run in runs.items()}
     p90 = {seed: run.transient_percentile_90 for seed, run in runs.items()}
+    edge_queue = {seed: run.transient_population_queue_edge  for seed, run in runs.items()}
+    cloud_queue = {seed: run.transient_population_queue_cloud for seed, run in runs.items()}
 
     plot_metric(rt_e, f"Analisi del Transitorio - Tempo di Risposta Medio nodo Edge Classe E {params}", "Tempo di risposta medio classe E (s)", os.path.join(output_dir, f"transient_rt_e_{suffix}"))
     plot_metric(rt_cloud, f"Analisi del Transitorio - Tempo di Risposta Medio nodo Cloud {params}", "Tempo di risposta medio Cloud (s)", os.path.join(output_dir, f"transient_rt_cloud_{suffix}"))
     plot_metric(util_edge, f"Analisi del Transitorio - Utilizzazione Edge {params}", "Utilizzazione Edge", os.path.join(output_dir, f"transient_utilization_edge_{suffix}"))  
     plot_metric(util_cloud, f"Analisi del Transitorio - Utilizzazione Cloud {params}", "Utilizzazione Cloud", os.path.join(output_dir, f"transient_utilization_cloud_{suffix}"))  
     plot_metric(p90, f"Analisi del Transitorio - 90° Percentile Edge Classe E {params}", "90° percentile classe E (s)", os.path.join(output_dir, f"transient_percentile_90_{suffix}"))
+    plot_metric(edge_queue, f"Analisi del Transitorio - Popolazione coda nodo Edge {params}", "Job in coda", os.path.join(output_dir, f"transient_population_queue_edge_{suffix}"))
+    plot_metric(cloud_queue, f"Analisi del Transitorio - Popolazione coda nodo Cloud {params}", "Job in coda", os.path.join(output_dir, f"transient_population_queue_cloud_{suffix}"))
