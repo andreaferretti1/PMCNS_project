@@ -82,7 +82,6 @@ class ScalingCoordinator(Coordinator):
         :param event: è l'evento contenente il job da terminare. Serve per accedere alla classe del job
         :return: il job che ha appena terminato il servizio
         """
-
         completed_job = event.payload
 
         assert completed_job is not None, f"Completed_job in EDGE_ENDS is None"
