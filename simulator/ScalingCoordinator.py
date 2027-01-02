@@ -129,7 +129,12 @@ class ScalingCoordinator(Coordinator):
             return
 
         ## Faccio scale-out e avvio il periodo di cooldown
+        servers_before = self.edge_node.servers
         return_value = self.edge_node.scale_out()
+
+        if self.edge_node.servers == servers_before:                         # NUOVO
+            return
+        
         self.metrics.scaled(self.clock, self.edge_node.servers)
 
         if return_value:
