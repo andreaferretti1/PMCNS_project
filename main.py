@@ -123,9 +123,11 @@ def run_population_edge() -> None:
                 config.NUM_BATCHES,
                 config.BATCH_SIZE,
             )
-            results[(arrival_rate, pc)] = run.batch_population_edge
+            #results[(arrival_rate, pc)] = run.batch_population_edge
+            results[(arrival_rate, pc)] = run 
 
-    MetricsCoordinator.save_to_csv(results, config.INFINITE_CSV)
+    #MetricsCoordinator.save_to_csv(results, config.INFINITE_CSV) 
+    MetricsCoordinator.save_soglie_to_csv(results, config.INFINITE_CSV) 
     data = MetricsCoordinator.read_from_csv(config.INFINITE_CSV, ["arrival_rate", "pc", "batch"])
     plot_population(data, metric_name="population_edge", figure_output="population_edge_grid.png", output_dir=config.DIR_INFINITE, ylabel="Popolazione media nodo Edge E[N_E]")
 

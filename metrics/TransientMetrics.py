@@ -15,6 +15,9 @@ class TransientMetrics(Metrics):
         self.transient_utilization_cloud: list[tuple[float, float]] = [(0.0, 0.0)]
         self.transient_percentile_90: list[tuple[float, float]] = [(0.0, 0.0)]
 
+        self.transient_population_queue_edge: list[tuple[float, float]] = [(0.0, 0.0)]
+        self.transient_population_queue_cloud: list[tuple[float, float]] = [(0.0, 0.0)]
+
 
     def sample(self, clock: float) -> None:
         while clock >=  self.sample_time:
@@ -30,3 +33,6 @@ class TransientMetrics(Metrics):
         self.transient_utilization_edge.append((self.sample_time, self.utilization_edge()))
         self.transient_utilization_cloud.append((self.sample_time, self.utilization_cloud()))
         self.transient_percentile_90.append((self.sample_time, self.percentile_90_response_time_edge()))
+
+        self.transient_population_queue_edge.append((self.sample_time, self.population_queue_edge()))
+        self.transient_population_queue_cloud.append((self.sample_time, self.population_queue_cloud()))

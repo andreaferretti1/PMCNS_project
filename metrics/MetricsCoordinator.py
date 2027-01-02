@@ -56,7 +56,7 @@ class MetricsCoordinator:
                     "arrival_rate", "pc", "batch",
                     "mean_response_time_edge", "response_time_cloud",
                     "utilization_edge", "utilization_cloud",
-                    "percentile_90_response_time_edge",
+                    "percentile_90_response_time_edge", "population_queue_edge", "population_queue_cloud",
                 ])
                 for (arrival_rate, pc), bm in results.items():
                     for i, row in enumerate(zip(
@@ -65,6 +65,8 @@ class MetricsCoordinator:
                         bm.batch_utilization_edge,
                         bm.batch_utilization_cloud,
                         bm.batch_percentile_90,
+                        bm.batch_population_queue_edge,
+                        bm.batch_population_queue_cloud,
                     ), 1):
                         writer.writerow([arrival_rate, pc, i, *row])
 
@@ -79,18 +81,20 @@ class MetricsCoordinator:
                     "arrival_rate", "pc", "seed", "time",
                     "mean_response_time_edge", "response_time_cloud",
                     "utilization_edge", "utilization_cloud",
-                    "percentile_90_response_time_edge",
+                    "percentile_90_response_time_edge", "population_queue_edge", "population_queue_cloud",
                 ])
                 for (arrival_rate, pc), runs in results.items():
                     for seed, tm in runs.items():
-                        for (t, rt_e), (_, rt_c), (_, ue), (_, uc), (_, p90) in zip(
+                        for (t, rt_e), (_, rt_c), (_, ue), (_, uc), (_, p90), (_, qe), (_, qc) in zip(
                             tm.transient_rt_e,
                             tm.transient_rt_cloud,
                             tm.transient_utilization_edge,
                             tm.transient_utilization_cloud,
                             tm.transient_percentile_90,
+                            tm.transient_population_queue_edge,
+                            tm.transient_population_queue_cloud
                         ):
-                            writer.writerow([arrival_rate, pc, seed, t, rt_e, rt_c, ue, uc, p90])
+                            writer.writerow([arrival_rate, pc, seed, t, rt_e, rt_c, ue, uc, p90, qe, qc])
 
             else:
                 raise TypeError(f"Tipo non supportato per save_to_csv: {type(first)}")
@@ -112,3 +116,25 @@ class MetricsCoordinator:
                         results[key][col].append(float(value))
 
         return results
+
+
+    @staticmethod
+    def save_soglie_to_csv(results, filename: str) -> None:
+
+        Path(filename).parent.mkdir(parents=True, exist_ok=True)
+        with open(filename, mode='w', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow(["arrival_rate", "pc", "batch",
+                             "population_edge",
+                             "population_queue_edge", "population_queue_cloud",
+                             "utilization_edge", "utilization_cloud"])
+
+            for (arrival_rate, pc), bm in results.items():
+                for i, row in enumerate(zip(
+                    bm.batch_population_edge,
+                    bm.batch_population_queue_edge,
+                    bm.batch_population_queue_cloud,
+                    bm.batch_utilization_edge,
+                    bm.batch_utilization_cloud,
+                ), 1):
+                    writer.writerow([arrival_rate, pc, i, *row])
