@@ -169,7 +169,7 @@ class Coordinator:
             case EventType.EDGE_ENDS:
 
                 ## Termino il servizio
-                completed_job = self.end_edge_node_service()
+                completed_job = self.end_edge_node_service(event_to_process)
 
                 match completed_job.job_class:
 
@@ -220,7 +220,7 @@ class Coordinator:
         self.schedule_event(service_time, EventType.EDGE_ENDS)
 
 
-    def end_edge_node_service(self) -> Job:
+    def end_edge_node_service(self, event: Event) -> Job:
 
         ## Termino il servizio del job nel nodo Edge
         completed_job, next_job_service_time = self.edge_node.end_service()
